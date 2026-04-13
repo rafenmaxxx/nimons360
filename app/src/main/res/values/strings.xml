@@ -1,3 +1,11 @@
 <resources>
-    <string name="app_name">ms1-k01-por</string>
+    <string name="app_name">Nimons360</string>
+    <string name="welcome_subtitle">Stay connected with those who matter</string>
+    <string name="email_hint">Email address</string>
+    <string name="password_hint">Password</string>
+    <string name="sign_in">Sign In</string>
+    <string name="show_password">Show</string>
+    <string name="btn_linear">LinearLayout Demo</string>
+    <string name="btn_frame">FrameLayout Demo</string>
+    <string name="btn_constraint">ConstraintLayout Demo</string>
 </resources>
