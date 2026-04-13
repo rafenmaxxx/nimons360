@@ -2,15 +2,14 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    id("kotlin-kapt")
 }
 
 android {
-    namespace = "com.k01.por.nimons360"
+    namespace = "com.nimons360"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.k01.por.nimons360"
+        applicationId = "com.nimons360"
         minSdk = 30
         targetSdk = 35
         versionCode = 1
@@ -27,6 +26,10 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = "11"
     }
 }
 
@@ -45,7 +48,6 @@ dependencies {
     val roomVersion = "2.6.1"
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
-    kapt("androidx.room:room-compiler:$roomVersion")
 
     implementation("org.osmdroid:osmdroid-android:6.1.18")
     testImplementation(libs.junit)
