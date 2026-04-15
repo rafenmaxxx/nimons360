@@ -5,7 +5,11 @@
     <string name="password_hint">Password</string>
     <string name="sign_in">Sign In</string>
     <string name="show_password">Show</string>
-    <string name="btn_linear">LinearLayout Demo</string>
-    <string name="btn_frame">FrameLayout Demo</string>
-    <string name="btn_constraint">ConstraintLayout Demo</string>
+
+    <string name="login_validation_error">Email and password are required</string>
+    <string name="login_success">Signed in and token stored securely</string>
+    <string name="login_failed">Sign in failed. Check your credentials.</string>
+    <string name="session_detected">Existing secure session detected</string>
+    <string name="home_title">Welcome Home</string>
+    <string name="logout">Logout</string>
 </resources>
