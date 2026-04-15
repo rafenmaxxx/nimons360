@@ -12,7 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Ms1_k01_por">
         <activity
-            android:name=".MainActivity"
+            android:name="com.nimons360.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.Ms1_k01_por">
