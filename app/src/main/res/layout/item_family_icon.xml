@@ -16,6 +16,7 @@
             android:id="@+id/ivIcon"
             android:layout_width="40dp"
             android:layout_height="40dp"
+            android:contentDescription="@string/icon_preview"
             android:scaleType="centerInside" />
     </LinearLayout>
 </FrameLayout>
