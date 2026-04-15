@@ -8,4 +8,18 @@
     <string name="btn_linear">LinearLayout Demo</string>
     <string name="btn_frame">FrameLayout Demo</string>
     <string name="btn_constraint">ConstraintLayout Demo</string>
+
+    <!--umum-->
+    <string name="cancel_btn">Cancel</string>
+
+    <!--create families-->
+    <string name="create_btn">Create</string>
+    <string name="create_family_title">New Family</string>
+    <string name="family_name_label">Family Name</string>
+    <string name="create_family_info">After creating the family, an auto-generated family code will be produced. Members will need to enter this code to join.</string>
+    <string name="choose_icon_label">Choose An Icon</string>
+    <string name="icon_preview">Icon Preview</string>
+    <string name="family_name_hint">Weekend Gang</string>
+
+
 </resources>
