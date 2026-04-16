@@ -7,7 +7,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
-    private const val BASE_URL = "https://mad.labpro.hmif.dev"
+    private const val BASE_URL = "https://mad.labpro.hmif.dev/"
 
     @Volatile
     private var apiService: LoginApiService? = null

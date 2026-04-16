@@ -2,6 +2,7 @@ package com.nimons360.ui.auth
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -20,50 +21,64 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.login_activity)
+        Log.d(TAG, "onCreate: started")
 
-        val tokenStore = EncryptedTokenStore(applicationContext)
-        authRepository = AuthRepository(
-            apiService = RetrofitClient.loginApiService(applicationContext),
-            tokenStore = tokenStore
-        )
+        runCatching {
+            setContentView(R.layout.login_activity)
+            Log.d(TAG, "layout inflated")
 
-        if (authRepository.hasSession()) {
-            navigateToHome()
-            return
-        }
+            val tokenStore = EncryptedTokenStore(applicationContext)
+            authRepository = AuthRepository(
+                apiService = RetrofitClient.loginApiService(applicationContext),
+                tokenStore = tokenStore
+            )
+            Log.d(TAG, "repository initialized")
 
-        val emailEditText = findViewById<TextInputEditText>(R.id.email_edit_text)
-        val passwordEditText = findViewById<TextInputEditText>(R.id.password_edit_text)
-        val signInButton = findViewById<MaterialButton>(R.id.sign_in_button)
-
-        signInButton.setOnClickListener {
-            val email = emailEditText.text?.toString()?.trim().orEmpty()
-            val password = passwordEditText.text?.toString().orEmpty()
-
-            if (email.isBlank() || password.isBlank()) {
-                Toast.makeText(this, getString(R.string.login_validation_error), Toast.LENGTH_SHORT)
-                    .show()
-                return@setOnClickListener
+            if (authRepository.hasSession()) {
+                Log.d(TAG, "existing session found, navigating home")
+                navigateToHome()
+                return
             }
 
-            signInButton.isEnabled = false
-            lifecycleScope.launch {
-                val result = authRepository.login(email = email, password = password)
-                signInButton.isEnabled = true
+            val emailEditText = findViewById<TextInputEditText>(R.id.email_edit_text)
+            val passwordEditText = findViewById<TextInputEditText>(R.id.password_edit_text)
+            val signInButton = findViewById<MaterialButton>(R.id.sign_in_button)
+            Log.d(TAG, "view binding resolved")
 
-                result.onSuccess {
-                    emailEditText.text = null
-                    passwordEditText.text = null
-                    navigateToHome()
-                }.onFailure {
-                    Toast.makeText(
-                        this@LoginActivity,
-                        getString(R.string.login_failed),
-                        Toast.LENGTH_SHORT
-                    ).show()
+            signInButton.setOnClickListener {
+                val email = emailEditText.text?.toString()?.trim().orEmpty()
+                val password = passwordEditText.text?.toString().orEmpty()
+
+                if (email.isBlank() || password.isBlank()) {
+                    Toast.makeText(this, getString(R.string.login_validation_error), Toast.LENGTH_SHORT)
+                        .show()
+                    return@setOnClickListener
+                }
+
+                signInButton.isEnabled = false
+                lifecycleScope.launch {
+                    val result = authRepository.login(email = email, password = password)
+                    signInButton.isEnabled = true
+
+                    result.onSuccess {
+                        emailEditText.text = null
+                        passwordEditText.text = null
+                        Log.d(TAG, "login success, navigating home")
+                        navigateToHome()
+                    }.onFailure {
+                        Log.e(TAG, "login failed", it)
+                        Toast.makeText(
+                            this@LoginActivity,
+                            getString(R.string.login_failed),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
             }
+        }.onFailure { error ->
+            Log.e(TAG, "onCreate failed", error)
+            Toast.makeText(this, "Login screen failed to load", Toast.LENGTH_SHORT).show()
+            finish()
         }
     }
 
@@ -72,5 +87,9 @@ class LoginActivity : AppCompatActivity() {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
         startActivity(intent)
+    }
+
+    companion object {
+        private const val TAG = "LoginActivityDebug"
     }
 }
