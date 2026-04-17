@@ -9,7 +9,57 @@
     <string name="login_validation_error">Email and password are required</string>
     <string name="login_success">Signed in and token stored securely</string>
     <string name="login_failed">Sign in failed. Check your credentials.</string>
+    <string name="session_expired">Session expired. Please sign in again.</string>
     <string name="session_detected">Existing secure session detected</string>
     <string name="home_title">Welcome Home</string>
     <string name="logout">Logout</string>
+
+    <string name="home_avatar_initial">L</string>
+    <string name="home_my_families">My Families</string>
+    <string name="home_discover_families">Discover Families</string>
+    <string name="home_family_1_name">Maulana Family</string>
+    <string name="home_family_1_members">4 members</string>
+    <string name="home_family_2_name">Study Group</string>
+    <string name="home_family_2_members">7 members</string>
+    <string name="home_family_3_name">Camp Circle</string>
+    <string name="home_family_3_members">3 members</string>
+    <string name="home_discover_1">Neighborhood Watch</string>
+    <string name="home_discover_2">ITB 2022 Batch</string>
+    <string name="home_discover_3">Weekend Warriors</string>
+    <string name="home_join">Join</string>
+    <string name="home_add">+</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_families">Families</string>
+    <string name="nav_home_icon">H</string>
+    <string name="nav_map_icon">M</string>
+    <string name="nav_families_icon">F</string>
+
+    <string name="home_open_profile">Open profile page</string>
+
+    <string name="home_icon_house">H</string>
+    <string name="home_icon_school">S</string>
+    <string name="home_icon_camp">C</string>
+    <string name="home_icon_star">N</string>
+    <string name="home_icon_graduate">B</string>
+    <string name="home_icon_ball">W</string>
+
+    <string name="profile_title">Profile</string>
+    <string name="profile_back">Back to home</string>
+    <string name="profile_edit">Edit display name</string>
+    <string name="profile_default_name">Labpro ITB</string>
+    <string name="profile_default_email">labpro@std.stei.itb.ac.id</string>
+    <string name="profile_edit_name_title">Edit Name</string>
+    <string name="profile_display_name_hint">Display name</string>
+    <string name="profile_name_helper">This name is visible to your family members</string>
+    <string name="profile_cancel">Cancel</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_sign_out">Sign Out</string>
+    <string name="profile_sign_out_confirmation">Are you sure you want to sign out?</string>
+    <string name="profile_footer">©Nimons360</string>
+    <string name="profile_name_required">Display name cannot be empty</string>
+    <string name="profile_name_updated">Display name updated</string>
+    <string name="profile_load_failed">Failed to load profile data</string>
+    <string name="profile_update_failed">Failed to update profile name</string>
 </resources>
