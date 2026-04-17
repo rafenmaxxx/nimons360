@@ -29,4 +29,12 @@
     <color name="teks_hitam">#1c1b1f</color>
     <color name="teks_hitam_agak_abu">#49454f</color>
     <color name="teks_abu_abu">#CAC4D0</color>
+
+    <color name="home_member_blue">#2E7DD7</color>
+    <color name="home_member_red">#CB2F35</color>
+    <color name="home_member_green">#2F8C3D</color>
+    <color name="home_member_gray">#DADADA</color>
+    <color name="home_member_purple">#7B1FA2</color>
+    <color name="home_member_orange">#EF6C00</color>
+    <color name="home_member_magenta">#C2185B</color>
 </resources>
