@@ -6,7 +6,6 @@
     <color name="purple_700">#FF3700B3</color>
     <color name="teal_200">#FF03DAC5</color>
     <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="grey">#49454F</color>
     <color name="red_700">#C01518</color>
@@ -18,4 +17,16 @@
     <color name="yellow_200">#FFF8E1</color>
     <color name="orange">#B45309</color>
     <color name="light_grey">#ECE6F0</color>
+    <color name="biru_gelap">#1565C0</color>
+    <color name="biru_terang">#E3EEFF</color>
+    <color name="putih_terang">#FFFBFE</color>
+    <color name="putih_gelap">#F6F5F8</color>
+    <color name="merah_gelap">#B3261E</color>
+    <color name="merah_terang">#FFE3E3</color>
+    <color name="black">#000000</color>
+
+
+    <color name="teks_hitam">#1c1b1f</color>
+    <color name="teks_hitam_agak_abu">#49454f</color>
+    <color name="teks_abu_abu">#CAC4D0</color>
 </resources>

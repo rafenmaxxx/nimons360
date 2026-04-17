@@ -54,4 +54,11 @@
     <string name="pinned_label">Pinned</string>
     <string name="all_families_label">All Families</string>
     <string name="families_title">Families</string>
+
+    <string name="login_validation_error">Email and password are required</string>
+    <string name="login_success">Signed in and token stored securely</string>
+    <string name="login_failed">Sign in failed. Check your credentials.</string>
+    <string name="session_detected">Existing secure session detected</string>
+    <string name="home_title">Welcome Home</string>
+    <string name="logout">Logout</string>
 </resources>
