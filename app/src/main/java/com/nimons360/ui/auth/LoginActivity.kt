@@ -8,9 +8,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
-import com.nimons360.MainActivity
 import com.nimons360.R
+import com.nimons360.MainActivity
 import com.nimons360.data.local.security.EncryptedTokenStore
+import com.nimons360.data.local.security.TokenStore
 import com.nimons360.data.remote.RetrofitClient
 import com.nimons360.data.repository.AuthRepository
 import kotlinx.coroutines.launch
@@ -18,6 +19,8 @@ import kotlinx.coroutines.launch
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var authRepository: AuthRepository
+    // Menggunakan interface TokenStore agar fleksibel
+    private lateinit var tokenStore: TokenStore
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,33 +28,32 @@ class LoginActivity : AppCompatActivity() {
 
         runCatching {
             setContentView(R.layout.login_activity)
-            Log.d(TAG, "layout inflated")
 
-            val tokenStore = EncryptedTokenStore(applicationContext)
+            // Inisialisasi Stores
+            tokenStore = EncryptedTokenStore(applicationContext)
+
+            // Inisialisasi Repository dengan 3 parameter sesuai diskusi sebelumnya
             authRepository = AuthRepository(
                 apiService = RetrofitClient.loginApiService(applicationContext),
                 tokenStore = tokenStore
             )
-            Log.d(TAG, "repository initialized")
 
+            // Cek sesi aktif sebelum menampilkan UI login
             if (authRepository.hasSession()) {
-                Log.d(TAG, "existing session found, navigating home")
                 navigateToHome()
-                return
+                return@runCatching // Keluar dari block jika sudah login
             }
 
             val emailEditText = findViewById<TextInputEditText>(R.id.email_edit_text)
             val passwordEditText = findViewById<TextInputEditText>(R.id.password_edit_text)
             val signInButton = findViewById<MaterialButton>(R.id.sign_in_button)
-            Log.d(TAG, "view binding resolved")
 
             signInButton.setOnClickListener {
                 val email = emailEditText.text?.toString()?.trim().orEmpty()
                 val password = passwordEditText.text?.toString().orEmpty()
 
                 if (email.isBlank() || password.isBlank()) {
-                    Toast.makeText(this, getString(R.string.login_validation_error), Toast.LENGTH_SHORT)
-                        .show()
+                    Toast.makeText(this, getString(R.string.login_validation_error), Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
 
@@ -63,13 +65,13 @@ class LoginActivity : AppCompatActivity() {
                     result.onSuccess {
                         emailEditText.text = null
                         passwordEditText.text = null
-                        Log.d(TAG, "login success, navigating home")
                         navigateToHome()
-                    }.onFailure {
-                        Log.e(TAG, "login failed", it)
+                    }.onFailure { error ->
+                        // Perbaikan penanganan error
+                        Log.e(TAG, "Login failed", error)
                         Toast.makeText(
                             this@LoginActivity,
-                            getString(R.string.login_failed),
+                            "Login Gagal: ${error.message}",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -77,7 +79,7 @@ class LoginActivity : AppCompatActivity() {
             }
         }.onFailure { error ->
             Log.e(TAG, "onCreate failed", error)
-            Toast.makeText(this, "Login screen failed to load", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Gagal memuat halaman login", Toast.LENGTH_SHORT).show()
             finish()
         }
     }
@@ -87,6 +89,7 @@ class LoginActivity : AppCompatActivity() {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
         startActivity(intent)
+        finish() // Pastikan LoginActivity dihancurkan
     }
 
     companion object {
