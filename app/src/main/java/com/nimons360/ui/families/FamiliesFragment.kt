@@ -2,6 +2,7 @@ package com.nimons360.ui.families
 
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -27,6 +28,10 @@ class FamiliesFragment : Fragment() {
     private lateinit var database: AppDatabase
 
     private var currentApiList = listOf<FamilyItem>()
+
+    companion object {
+        private const val TAG = "FamiliesFragment"
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -98,54 +103,68 @@ class FamiliesFragment : Fragment() {
                 if (response.isSuccessful) {
                     currentApiList = response.body()?.data ?: emptyList()
                     refreshList()
+                } else {
+                    Log.e(TAG, "fetchFamilies Error: ${response.code()} ${response.errorBody()?.string()}")
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.e(TAG, "fetchFamilies Exception", e)
             }
         }
     }
 
     private fun observePinnedFamilies() {
         viewLifecycleOwner.lifecycleScope.launch {
-            database.familyDao().getAllPinned().collectLatest {
-                refreshList()
+            try {
+                database.familyDao().getAllPinned().collectLatest {
+                    refreshList()
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "observePinnedFamilies Exception", e)
             }
         }
     }
 
     private fun refreshList() {
         viewLifecycleOwner.lifecycleScope.launch {
-            val query = binding.etSearch.text.toString().trim()
-            val pinnedEntities = database.familyDao().getAllPinnedOnce()
-            val pinnedIds = pinnedEntities.map { it.id }.toSet()
+            try {
+                val query = binding.etSearch.text.toString().trim()
+                val pinnedEntities = database.familyDao().getAllPinnedOnce()
+                val pinnedIds = pinnedEntities.map { it.id }.toSet()
 
-            // search
-            val filteredList = if (query.isEmpty()) {
-                currentApiList
-            } else {
-                currentApiList.filter { it.name.contains(query, ignoreCase = true) }
+                // search
+                val filteredList = if (query.isEmpty()) {
+                    currentApiList
+                } else {
+                    currentApiList.filter { it.name.contains(query, ignoreCase = true) }
+                }
+
+                val pinnedData = filteredList.filter { item -> pinnedIds.contains(item.id) }
+                val unpinnedData = filteredList.filter { item -> !pinnedIds.contains(item.id) }
+
+                pinnedAdapter.setData(pinnedData, pinnedIds)
+                allAdapter.setData(unpinnedData, pinnedIds)
+
+                binding.pinnedLabel.visibility = if (pinnedData.isEmpty()) View.GONE else View.VISIBLE
+                binding.familiesLabel.visibility = if (unpinnedData.isEmpty()) View.GONE else View.VISIBLE
+            } catch (e: Exception) {
+                Log.e(TAG, "refreshList Exception", e)
             }
-
-            val pinnedData = filteredList.filter { item -> pinnedIds.contains(item.id) }
-            val unpinnedData = filteredList.filter { item -> !pinnedIds.contains(item.id) }
-
-            pinnedAdapter.setData(pinnedData, pinnedIds)
-            allAdapter.setData(unpinnedData, pinnedIds)
-
-            binding.pinnedLabel.visibility = if (pinnedData.isEmpty()) View.GONE else View.VISIBLE
-            binding.familiesLabel.visibility = if (unpinnedData.isEmpty()) View.GONE else View.VISIBLE
         }
     }
 
     private fun togglePin(family: FamilyItem) {
         viewLifecycleOwner.lifecycleScope.launch {
-            val dao = database.familyDao()
-            val entity = PinnedFamilyEntity(family.id, family.name, family.iconUrl)
+            try {
+                val dao = database.familyDao()
+                val entity = PinnedFamilyEntity(family.id, family.name, family.iconUrl)
 
-            if (dao.isPinned(family.id)) {
-                dao.unpinFamily(entity)
-            } else {
-                dao.pinFamily(entity)
+                if (dao.isPinned(family.id)) {
+                    dao.unpinFamily(entity)
+                } else {
+                    dao.pinFamily(entity)
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "togglePin Exception", e)
             }
         }
     }

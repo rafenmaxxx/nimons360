@@ -2,6 +2,7 @@ package com.nimons360.ui.families
 
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -30,6 +31,10 @@ class CreateFamilyFragment : Fragment() {
         "https://mad.labpro.hmif.dev/assets/family_icon_7.png",
         "https://mad.labpro.hmif.dev/assets/family_icon_8.png"
     )
+
+    companion object {
+        private const val TAG = "CreateFamilyFragment"
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -93,11 +98,12 @@ class CreateFamilyFragment : Fragment() {
                     activity?.onBackPressedDispatcher?.onBackPressed()
                 } else {
                     val errorMsg = response.errorBody()?.string() ?: "Failed to create family"
+                    Log.e(TAG, "createFamilyBe Error: ${response.code()} $errorMsg")
                     Toast.makeText(requireContext(), "Error: $errorMsg", Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
+                Log.e(TAG, "createFamilyBe Exception", e)
                 Toast.makeText(requireContext(), "There's an error", Toast.LENGTH_SHORT).show()
-                e.printStackTrace()
             }
         }
     }
