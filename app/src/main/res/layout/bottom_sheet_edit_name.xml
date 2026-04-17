@@ -30,7 +30,7 @@
         android:layout_marginTop="18dp"
         android:hint="@string/profile_display_name_hint"
         app:endIconMode="clear_text"
-        app:boxStrokeColor="@color/home_primary">
+        app:boxStrokeColor="@color/biru_gelap">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/edit_name_input"
