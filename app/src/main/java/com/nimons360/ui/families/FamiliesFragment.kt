@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -42,6 +43,7 @@ class FamiliesFragment : Fragment() {
         database = AppDatabase.getDatabase(requireContext())
         setupRecyclerViews()
         setupFilters()
+        setupSearch()
 
         binding.fabAddFamily.setOnClickListener {
             (activity as? MainActivity)?.replaceFragment(CreateFamilyFragment(), addToBackStack = true)
@@ -71,6 +73,12 @@ class FamiliesFragment : Fragment() {
     private fun setupFilters() {
         binding.chipAll.setOnClickListener { fetchFamilies(onlyMine = false) }
         binding.chipMyFamilies.setOnClickListener { fetchFamilies(onlyMine = true) }
+    }
+
+    private fun setupSearch() {
+        binding.etSearch.doAfterTextChanged {
+            refreshList()
+        }
     }
 
     private fun getSavedToken(): String {
@@ -107,16 +115,25 @@ class FamiliesFragment : Fragment() {
 
     private fun refreshList() {
         viewLifecycleOwner.lifecycleScope.launch {
+            val query = binding.etSearch.text.toString().trim()
             val pinnedEntities = database.familyDao().getAllPinnedOnce()
             val pinnedIds = pinnedEntities.map { it.id }.toSet()
 
-            val pinnedData = currentApiList.filter { item -> pinnedIds.contains(item.id) }
-            val unpinnedData = currentApiList.filter { item -> !pinnedIds.contains(item.id) }
+            // search
+            val filteredList = if (query.isEmpty()) {
+                currentApiList
+            } else {
+                currentApiList.filter { it.name.contains(query, ignoreCase = true) }
+            }
+
+            val pinnedData = filteredList.filter { item -> pinnedIds.contains(item.id) }
+            val unpinnedData = filteredList.filter { item -> !pinnedIds.contains(item.id) }
 
             pinnedAdapter.setData(pinnedData, pinnedIds)
             allAdapter.setData(unpinnedData, pinnedIds)
 
             binding.pinnedLabel.visibility = if (pinnedData.isEmpty()) View.GONE else View.VISIBLE
+            binding.familiesLabel.visibility = if (unpinnedData.isEmpty()) View.GONE else View.VISIBLE
         }
     }
 
