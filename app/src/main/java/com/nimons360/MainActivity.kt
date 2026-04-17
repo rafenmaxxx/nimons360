@@ -52,7 +52,8 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
 
         findViewById<View>(R.id.nav_home).setOnClickListener {
             Log.d(TAG, "nav_home clicked")
-//            TODO
+            supportFragmentManager.popBackStack()
+            showHome()
         }
 
         findViewById<View>(R.id.nav_families).setOnClickListener {
@@ -66,6 +67,13 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         }
     }
 
+    private fun showHome() {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.main_fragment_container, HomeFragment())
+            .commit()
+        setBottomNavVisible(visible = true)
+        Log.d(TAG, "showHome: fragment loaded")
+    }
 
     private fun showProfile() {
         if (supportFragmentManager.findFragmentById(R.id.main_fragment_container) is ProfileFragment) {
