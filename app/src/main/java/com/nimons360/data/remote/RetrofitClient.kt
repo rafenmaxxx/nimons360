@@ -23,6 +23,13 @@ object RetrofitClient {
         }
     }
 
+    fun profileApiService(context: Context): ProfileApiService {
+        return profileApiService ?: synchronized(this) {
+            profileApiService ?: buildRetrofit(context.applicationContext, withAuth = true)
+                .create(ProfileApiService::class.java)
+                .also { profileApiService = it }
+        }
+    }
 
     private fun buildRetrofit(context: Context, withAuth: Boolean): Retrofit {
         val okHttpClient = OkHttpClient.Builder()
