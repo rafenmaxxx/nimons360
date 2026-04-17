@@ -1,6 +1,5 @@
 package com.nimons360.ui.families
 
-import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -11,8 +10,8 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.bumptech.glide.Glide
-import com.nimons360.data.model.family.CreateFamilyRequest
 import com.nimons360.data.remote.RetrofitClient
+import com.nimons360.data.repository.FamilyRepository
 import com.nimons360.databinding.FragmentCreateFamilyBinding
 import kotlinx.coroutines.launch
 
@@ -20,6 +19,7 @@ class CreateFamilyFragment : Fragment() {
     private var _binding: FragmentCreateFamilyBinding? = null
     private val binding get() = _binding!!
     private var selectedUrl: String? = null
+    private lateinit var familyRepository: FamilyRepository
 
     private val familyIcons = listOf(
         "https://mad.labpro.hmif.dev/assets/family_icon_1.png",
@@ -47,6 +47,9 @@ class CreateFamilyFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        familyRepository = FamilyRepository(
+            apiService = RetrofitClient.familyApiService(requireContext().applicationContext)
+        )
         setupRecyclerView()
         
         binding.cancelBtn.setOnClickListener { 
@@ -79,32 +82,17 @@ class CreateFamilyFragment : Fragment() {
         }
     }
 
-    private fun getSavedToken(): String {
-        val sharedPref = requireContext().getSharedPreferences("NIMONS_PREF", Context.MODE_PRIVATE)
-        return sharedPref.getString("TOKEN", "") ?: ""
-    }
-
     private fun createFamilyBe(name: String, iconUrl: String) {
-        val token = "Bearer ${getSavedToken()}"
-        val request = CreateFamilyRequest(name, iconUrl)
         viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val response = RetrofitClient.instance.createFamily(token, request)
-                if (response.isSuccessful && response.body() != null) {
-                    val familyData = response.body()!!.data
+            familyRepository.createFamily(name = name, iconUrl = iconUrl)
+                .onSuccess { familyData ->
                     Toast.makeText(requireContext(), "Family ${familyData.name} Created!", Toast.LENGTH_SHORT).show()
-                    
-                    // Navigate to detail or go back
                     activity?.onBackPressedDispatcher?.onBackPressed()
-                } else {
-                    val errorMsg = response.errorBody()?.string() ?: "Failed to create family"
-                    Log.e(TAG, "createFamilyBe Error: ${response.code()} $errorMsg")
-                    Toast.makeText(requireContext(), "Error: $errorMsg", Toast.LENGTH_SHORT).show()
                 }
-            } catch (e: Exception) {
-                Log.e(TAG, "createFamilyBe Exception", e)
-                Toast.makeText(requireContext(), "There's an error", Toast.LENGTH_SHORT).show()
-            }
+                .onFailure { error ->
+                    Log.e(TAG, "createFamilyBe failed", error)
+                    Toast.makeText(requireContext(), "There's an error", Toast.LENGTH_SHORT).show()
+                }
         }
     }
 

@@ -15,9 +15,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.nimons360.data.model.family.FamilyDetail
-import com.nimons360.data.model.family.JoinFamilyRequest
-import com.nimons360.data.model.family.LeaveFamilyRequest
 import com.nimons360.data.remote.RetrofitClient
+import com.nimons360.data.repository.FamilyRepository
 import com.nimons360.databinding.DialogJoinFamilyBinding
 import com.nimons360.databinding.DialogLeaveFamilyBinding
 import com.nimons360.databinding.FragmentDetailFamilyBinding
@@ -29,6 +28,7 @@ class DetailFamilyFragment : Fragment() {
     
     private var familyId: Int = -1
     private var currentFamilyName: String = ""
+    private lateinit var familyRepository: FamilyRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,6 +46,9 @@ class DetailFamilyFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        familyRepository = FamilyRepository(
+            apiService = RetrofitClient.familyApiService(requireContext().applicationContext)
+        )
         setupListeners()
         fetchFamilyDetail()
     }
@@ -58,26 +61,17 @@ class DetailFamilyFragment : Fragment() {
         binding.leaveFamilyBtn.setOnClickListener { showLeaveDialog() }
     }
 
-    private fun getSavedToken(): String {
-        val sharedPref = requireContext().getSharedPreferences("NIMONS_PREF", Context.MODE_PRIVATE)
-        return sharedPref.getString("TOKEN", "") ?: ""
-    }
-
     private fun fetchFamilyDetail() {
         viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val token = "Bearer ${getSavedToken()}"
-                val response = RetrofitClient.instance.getFamilyDetail(token, familyId)
-
-                if (response.isSuccessful && response.body() != null) {
-                    val data = response.body()!!.data
+            familyRepository.getFamilyDetail(familyId)
+                .onSuccess { data ->
                     currentFamilyName = data.name
                     updateUI(data)
                 }
-            } catch (e: Exception) {
-                Toast.makeText(requireContext(), "Failed to fetch dataa", Toast.LENGTH_SHORT).show()
-                e.printStackTrace()
-            }
+                .onFailure { error ->
+                    Toast.makeText(requireContext(), "Failed to fetch data", Toast.LENGTH_SHORT).show()
+                    error.printStackTrace()
+                }
         }
     }
 
@@ -129,21 +123,15 @@ class DetailFamilyFragment : Fragment() {
 
     private fun processJoin(code: String, dialog: AlertDialog) {
         viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val response = RetrofitClient.instance.joinFamily(
-                    "Bearer ${getSavedToken()}",
-                    JoinFamilyRequest(familyId, code)
-                )
-                if (response.isSuccessful) {
+            familyRepository.joinFamily(familyId = familyId, familyCode = code)
+                .onSuccess {
                     dialog.dismiss()
                     fetchFamilyDetail()
                     Toast.makeText(requireContext(), "Successfuly join family", Toast.LENGTH_SHORT).show()
-                } else {
+                }
+                .onFailure {
                     Toast.makeText(requireContext(), "Wrong family code", Toast.LENGTH_SHORT).show()
                 }
-            } catch (e: Exception) {
-                Toast.makeText(requireContext(), "There's an error", Toast.LENGTH_SHORT).show()
-            }
         }
     }
 
@@ -160,19 +148,15 @@ class DetailFamilyFragment : Fragment() {
 
     private fun processLeave(dialog: AlertDialog) {
         viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val response = RetrofitClient.instance.leaveFamily(
-                    "Bearer ${getSavedToken()}",
-                    LeaveFamilyRequest(familyId)
-                )
-                if (response.isSuccessful) {
+            familyRepository.leaveFamily(familyId)
+                .onSuccess {
                     dialog.dismiss()
                     fetchFamilyDetail()
                     Toast.makeText(requireContext(), "Successfuly leave family", Toast.LENGTH_SHORT).show()
                 }
-            } catch (e: Exception) {
-                Toast.makeText(requireContext(), "There's an error", Toast.LENGTH_SHORT).show()
-            }
+                .onFailure {
+                    Toast.makeText(requireContext(), "There's an error", Toast.LENGTH_SHORT).show()
+                }
         }
     }
 
