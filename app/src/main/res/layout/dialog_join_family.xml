@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="24dp"
+    android:gravity="center_horizontal">
+
+    <ImageView
+        android:id="@+id/iconGroupJoin"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:background="@drawable/ic_group_join"
+        android:contentDescription="@string/join_btn"
+        app:srcCompat="@drawable/group_icon" />
+
+    <TextView
+        android:id="@+id/joinDialogLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="20sp"
+        android:textColor="@color/black"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginTop="21dp"
+        android:layout_marginBottom="9dp"
+        android:text="@string/join_btn" />
+
+    <TextView
+        android:id="@+id/joinDialogInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/grey"
+        android:gravity="center"
+        android:textSize="14sp"
+        android:layout_marginHorizontal="16dp"
+        android:text="@string/join_dialog_info" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tillFamilyCode"
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/code_label"
+        app:boxStrokeColor="@color/biru"
+        app:hintEnabled="true"
+        app:hintTextColor="@color/biru"
+        app:hintTextAppearance="@color/biru"
+        android:textColorHint="@color/black">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etFamilyCode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapCharacters"
+            android:maxLength="6"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.2"/>
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/textView3"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="12sp"
+        android:textColor="@color/grey"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="21dp"
+        android:text="@string/dialog_info" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <Button
+            android:id="@+id/cancelDialogBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/grey"
+            android:padding="12dp"
+            android:layout_marginEnd="12dp"
+            android:textAllCaps="false"
+            android:background="?android:attr/selectableItemBackground"
+            android:text="@string/cancel_btn" />
+
+        <Button
+            android:id="@+id/joinBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/white"
+            android:background="@drawable/filled_btn"
+            android:backgroundTint="@color/biru"
+            android:backgroundTintMode="src_in"
+            android:textAllCaps="false"
+            android:text="@string/join" />
+    </LinearLayout>
+</LinearLayout>

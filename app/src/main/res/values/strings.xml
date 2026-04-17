@@ -5,6 +5,55 @@
     <string name="password_hint">Password</string>
     <string name="sign_in">Sign In</string>
     <string name="show_password">Show</string>
+    <string name="btn_linear">LinearLayout Demo</string>
+    <string name="btn_frame">FrameLayout Demo</string>
+    <string name="btn_constraint">ConstraintLayout Demo</string>
+
+    <!--umum-->
+    <string name="cancel_btn">Cancel</string>
+    <string name="back_btn">Back</string>
+
+    <!--create family-->
+    <string name="create_btn">Create</string>
+    <string name="create_family_title">New Family</string>
+    <string name="family_name_label">Family Name</string>
+    <string name="create_family_info">After creating the family, an auto-generated family code will be produced. Members will need to enter this code to join.</string>
+    <string name="choose_icon_label">Choose An Icon</string>
+    <string name="icon_preview">Icon Preview</string>
+    <string name="family_name_hint">Weekend Gang</string>
+
+    <!--join family-->
+    <string name="family_member_created_info">members . Created</string>
+    <string name="not_member">Not a member</string>
+    <string name="code_label">Family Code</string>
+    <string name="code_info">Share this code so others can join your family</string>
+    <string name="members_label">Members</string>
+    <string name="leave_btn">Leave Family</string>
+    <string name="join_btn">Join Family</string>
+    <string name="join_btn_info">You`ll need the family code to join</string>
+    <string name="join_info">Join this family to see member details and interact with them on the map.</string>
+    <string name="you_label">You</string>
+    <string name="family_icon">Family Icon</string>
+    <string name="clipboard_label">Clipboard</string>
+
+    <string name="join_dialog_info">Enter the family code shared by a member of the family to join.</string>
+    <string name="dialog_info">Ask a member of the family for the code</string>
+    <string name="join">Join</string>
+
+    <string name="leave">Leave</string>
+    <string name="leave_dialog_info">Are you sure you want to leave</string>
+
+    <string name="member_avatar">Member avatar</string>
+    <string name="label_you">You</string>
+    <string name="member_count">%1$d members</string>
+
+    <!--families page-->
+    <string name="search_family">Search families...</string>
+    <string name="all_filter">All</string>
+    <string name="my_family_filter">My Families</string>
+    <string name="pinned_label">Pinned</string>
+    <string name="all_families_label">All Families</string>
+    <string name="families_title">Families</string>
 
     <string name="login_validation_error">Email and password are required</string>
     <string name="login_success">Signed in and token stored securely</string>

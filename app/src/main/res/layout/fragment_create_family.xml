@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        >
+
+        <Button
+            android:id="@+id/cancelBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:background="?android:attr/selectableItemBackground"
+            android:textColor="@color/black"
+            android:textAllCaps="false"
+            android:text="@string/cancel_btn" />
+
+        <TextView
+            android:id="@+id/createFamilyTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textSize="22sp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textColor="@color/black"
+            android:text="@string/create_family_title" />
+
+        <Button
+            android:id="@+id/btnCreate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="@color/biru"
+            android:background="?android:attr/selectableItemBackground"
+            android:textAllCaps="false"
+            android:text="@string/create_btn" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/iconPreview"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:layout_gravity="center"
+        android:layout_marginBottom="28dp"
+        tools:src="@tools:sample/avatars"
+        android:background="@drawable/icon_preview"
+        android:contentDescription="@string/icon_preview"/>
+    
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/family_name_label"
+        android:textSize="12sp"
+        android:textColor="@color/grey"
+        android:textAllCaps="true"
+        android:textStyle="bold"
+        android:layout_marginBottom="8.5dp"/>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/etFamilyName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        app:counterEnabled="true"
+        app:counterTextColor="@color/black"
+        app:counterMaxLength="40"
+        >
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:padding="16dp"
+            android:maxLines="1"
+            android:labelFor="@id/etFamilyName"
+            android:hint="@string/family_name_hint"
+            android:textColor="@color/black"
+            android:background="@drawable/family_name_input"
+            app:counterMaxLength="40" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/createFamilyInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="12dp"
+        android:textColor="@color/black"
+        android:background="#F0F7FF"
+        android:textSize="13sp"
+        android:layout_marginBottom="24dp"
+        android:text="@string/create_family_info" />
+
+    <TextView
+        android:id="@+id/choose_icon_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8.5dp"
+        android:textSize="12sp"
+        android:textColor="@color/grey"
+        android:textAllCaps="true"
+        android:textStyle="bold"
+        android:text="@string/choose_icon_label" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvIconPicker"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:listitem="@layout/item_family_icon"/>
+</LinearLayout>
