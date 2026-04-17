@@ -5,13 +5,13 @@ import retrofit2.Response
 import retrofit2.http.*
 
 interface FamilyApiService {
-    @POST("/api/families")
+    @POST("api/families")
     suspend fun createFamily(
         @Header("Authorization") token: String,
         @Body request: CreateFamilyRequest
     ): Response<FamilyDetailResponse>
 
-    @GET("/api/families/{familyId}")
+    @GET("api/families/{familyId}")
     suspend fun getFamilyDetail(
         @Header("Authorization") token: String,
         @Path("familyId") familyId: Int
@@ -29,12 +29,12 @@ interface FamilyApiService {
         @Body request: LeaveFamilyRequest
     ): Response<LeaveFamilyResponse>
 
-    @GET("/api/families")
+    @GET("api/families")
     suspend fun getAllFamilies(
         @Header("Authorization") token: String,
     ): Response<FamilyListResponse>
 
-    @GET("/api/me/families")
+    @GET("api/me/families")
     suspend fun getMyFamilies(
         @Header("Authorization") token: String
     ): Response<FamilyListResponse>
