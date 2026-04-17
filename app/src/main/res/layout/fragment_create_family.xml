@@ -20,7 +20,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textSize="14sp"
-            android:background=""
+            android:background="?android:attr/selectableItemBackground"
             android:textColor="@color/black"
             android:textAllCaps="false"
             android:text="@string/cancel_btn" />
@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:textSize="14sp"
             android:textColor="@color/biru"
-            android:background=""
+            android:background="?android:attr/selectableItemBackground"
             android:textAllCaps="false"
             android:text="@string/create_btn" />
     </LinearLayout>
@@ -114,5 +114,6 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvIconPicker"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"/>
+        android:layout_height="wrap_content"
+        tools:listitem="@layout/item_family_icon"/>
 </LinearLayout>
