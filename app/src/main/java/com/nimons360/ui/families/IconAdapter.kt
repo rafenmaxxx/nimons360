@@ -1,48 +1,57 @@
 package com.nimons360.ui.families
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.nimons360.R
+import com.nimons360.databinding.ItemFamilyIconBinding
 
-class IconAdapter (
+class IconAdapter(
     private val iconUrls: List<String>,
     private val onIconClick: (String) -> Unit
-) : RecyclerView.Adapter<IconAdapter.IconViewHolder>(){
-    private  var selectedPosition=-1
-    inner class IconViewHolder(view: View): RecyclerView.ViewHolder(view){
-        val ivIcon: ImageView=view.findViewById(R.id.ivIcon)
-        val container: View=view.findViewById(R.id.containerIcon)
+) : RecyclerView.Adapter<IconAdapter.IconViewHolder>() {
+
+    private var selectedPosition = -1
+
+    inner class IconViewHolder(private val binding: ItemFamilyIconBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(url: String, position: Int) {
+            Glide.with(itemView.context)
+                .load(url)
+                .into(binding.ivIcon)
+
+            if (selectedPosition == position) {
+                binding.containerIcon.setBackgroundResource(R.drawable.icon_selected)
+            } else {
+                binding.containerIcon.setBackgroundResource(R.drawable.icon_default)
+            }
+
+            itemView.setOnClickListener {
+                val previousPosition = selectedPosition
+                selectedPosition = adapterPosition
+                
+                notifyItemChanged(previousPosition)
+                notifyItemChanged(selectedPosition)
+                
+                onIconClick(url)
+            }
+        }
     }
 
-    override  fun onCreateViewHolder(parent: ViewGroup,viewType: Int): IconViewHolder{
-        val view= LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_family_icon,parent,false)
-        return IconViewHolder(view)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): IconViewHolder {
+        val binding = ItemFamilyIconBinding.inflate(
+            LayoutInflater.from(parent.context),
+            parent,
+            false
+        )
+        return IconViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: IconViewHolder, position: Int) {
-        val url=iconUrls[position]
-        Glide.with(holder.itemView.context)
-            .load(url)
-            .into(holder.ivIcon)
-        if (selectedPosition==position){
-            holder.container.setBackgroundResource((R.drawable.icon_selected))
-        } else {
-            holder.container.setBackgroundResource((R.drawable.icon_default))
-        }
-        holder.itemView.setOnClickListener {
-            val previousPosition=selectedPosition
-            selectedPosition=holder.adapterPosition
-            notifyItemChanged(previousPosition)
-            notifyItemChanged(selectedPosition)
-            onIconClick(url)
-        }
+        holder.bind(iconUrls[position], position)
     }
 
     override fun getItemCount() = iconUrls.size
-
 }
