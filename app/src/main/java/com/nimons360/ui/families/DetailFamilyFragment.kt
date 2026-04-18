@@ -156,6 +156,7 @@ class DetailFamilyFragment : Fragment() {
 
     private fun showJoinDialog() {
         val dialogBinding = DialogJoinFamilyBinding.inflate(layoutInflater)
+        dialogBinding.etFamilyCode.filters=arrayOf(android.text.InputFilter.AllCaps())
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setView(dialogBinding.root)
             .create()
@@ -165,7 +166,7 @@ class DetailFamilyFragment : Fragment() {
             if (code.length >= 6) {
                 processJoin(code, dialog)
             } else {
-                dialogBinding.tillFamilyCode.error = "Kode harus minimal 6 karakter"
+                dialogBinding.tillFamilyCode.error = "Code need to be 6 characters"
             }
         }
         dialog.show()
