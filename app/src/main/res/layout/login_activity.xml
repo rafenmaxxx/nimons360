@@ -68,7 +68,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:hint="@string/password_hint"
-        app:endIconMode="password_toggle"z
+        app:endIconMode="password_toggle"
         app:startIconDrawable="@android:drawable/ic_lock_idle_lock"
         app:startIconTint="@color/black">
 
