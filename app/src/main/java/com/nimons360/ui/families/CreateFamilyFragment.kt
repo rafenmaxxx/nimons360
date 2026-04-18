@@ -53,7 +53,7 @@ class CreateFamilyFragment : Fragment() {
         setupRecyclerView()
         
         binding.cancelBtn.setOnClickListener { 
-            activity?.onBackPressedDispatcher?.onBackPressed()
+            parentFragmentManager.popBackStack()
         }
         
         binding.btnCreate.setOnClickListener {

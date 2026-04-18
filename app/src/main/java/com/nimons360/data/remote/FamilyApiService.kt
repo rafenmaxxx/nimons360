@@ -32,4 +32,8 @@ interface FamilyApiService {
     @GET("/api/me/families")
     suspend fun getMyFamilies(
     ): Response<FamilyListResponse>
+
+    @GET("/api/families/discover")
+    suspend fun getDiscoverFamilies(
+    ): Response<FamilyListResponse>
 }
