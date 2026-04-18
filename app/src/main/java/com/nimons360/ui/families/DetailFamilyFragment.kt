@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -157,22 +158,24 @@ class DetailFamilyFragment : Fragment() {
     private fun showJoinDialog() {
         val dialogBinding = DialogJoinFamilyBinding.inflate(layoutInflater)
         dialogBinding.etFamilyCode.filters=arrayOf(android.text.InputFilter.AllCaps())
+        dialogBinding.etFamilyCode.doOnTextChanged { _, _, _, _ -> dialogBinding.tillFamilyCode.error=null }
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setView(dialogBinding.root)
             .create()
         dialogBinding.cancelDialogBtn.setOnClickListener { dialog.dismiss() }
         dialogBinding.joinBtn.setOnClickListener {
             val code = dialogBinding.etFamilyCode.text.toString()
-            if (code.length >= 6) {
-                processJoin(code, dialog)
+            dialogBinding.tillFamilyCode.error=null
+            if (code.length == 6) {
+                processJoin(code, dialog, dialogBinding)
             } else {
-                dialogBinding.tillFamilyCode.error = "Code need to be 6 characters"
+                dialogBinding.tillFamilyCode.error = "Code need to be exactly 6 characters"
             }
         }
         dialog.show()
     }
 
-    private fun processJoin(code: String, dialog: AlertDialog) {
+    private fun processJoin(code: String, dialog: AlertDialog, dialogBinding: DialogJoinFamilyBinding) {
         viewLifecycleOwner.lifecycleScope.launch {
             familyRepository.joinFamily(familyId = familyId, familyCode = code)
                 .onSuccess {
@@ -181,7 +184,7 @@ class DetailFamilyFragment : Fragment() {
                     Toast.makeText(requireContext(), "Successfuly join family", Toast.LENGTH_SHORT).show()
                 }
                 .onFailure {
-                    Toast.makeText(requireContext(), "Wrong family code", Toast.LENGTH_SHORT).show()
+                    dialogBinding.tillFamilyCode.error="Wrong family code"
                 }
         }
     }
