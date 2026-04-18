@@ -4,6 +4,8 @@ import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.nimons360.R
@@ -13,15 +15,15 @@ import com.nimons360.databinding.ItemFamilyBinding
 class FamilyAdapter(
     private val onPinClick: (FamilyItem) -> Unit,
     private val onItemClick: (FamilyItem) -> Unit
-) : RecyclerView.Adapter<FamilyAdapter.FamilyViewHolder>() {
+) : ListAdapter<FamilyItem, FamilyAdapter.FamilyViewHolder>(FamilyDiffCallback()) {
 
-    private var families = mutableListOf<FamilyItem>()
     private var pinnedIds = setOf<Int>()
 
-    fun setData(newList: List<FamilyItem>, newPinnedIds: Set<Int>) {
-        families = newList.toMutableList()
-        pinnedIds = newPinnedIds
-        notifyDataSetChanged()
+    fun setPinnedIds(newPinnedIds: Set<Int>) {
+        if (pinnedIds != newPinnedIds) {
+            pinnedIds = newPinnedIds
+            notifyItemRangeChanged(0, itemCount)
+        }
     }
 
     inner class FamilyViewHolder(private val binding: ItemFamilyBinding) :
@@ -62,8 +64,16 @@ class FamilyAdapter(
     }
 
     override fun onBindViewHolder(holder: FamilyViewHolder, position: Int) {
-        holder.bind(families[position])
+        holder.bind(getItem(position))
     }
 
-    override fun getItemCount() = families.size
+    class FamilyDiffCallback : DiffUtil.ItemCallback<FamilyItem>() {
+        override fun areItemsTheSame(oldItem: FamilyItem, newItem: FamilyItem): Boolean {
+            return oldItem.id == newItem.id
+        }
+
+        override fun areContentsTheSame(oldItem: FamilyItem, newItem: FamilyItem): Boolean {
+            return oldItem == newItem
+        }
+    }
 }
