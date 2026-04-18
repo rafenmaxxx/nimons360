@@ -3,7 +3,11 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/putih_terang"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:paddingTop="24dp"
+    android:paddingBottom="16dp"
+    >
+
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/main_fragment_container"
