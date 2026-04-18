@@ -168,6 +168,16 @@
             tools:listitem="@layout/item_member"/>
 
         <TextView
+            android:id="@+id/tvNoMembers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:padding="16dp"
+            android:gravity="center"
+            android:text="@string/no_members_yet"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/joinInfo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
