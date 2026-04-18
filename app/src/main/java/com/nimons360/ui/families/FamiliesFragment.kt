@@ -54,10 +54,6 @@ class FamiliesFragment : Fragment() {
         setupFilters()
         setupSearch()
 
-        binding.fabAddFamily.setOnClickListener {
-            (activity as? MainActivity)?.replaceFragment(CreateFamilyFragment(), addToBackStack = true)
-
-        }
 
         observePinnedFamilies()
         fetchFamilies(onlyMine = false)

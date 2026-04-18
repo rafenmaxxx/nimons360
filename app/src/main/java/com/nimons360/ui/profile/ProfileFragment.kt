@@ -89,7 +89,7 @@ class ProfileFragment : Fragment(R.layout.profile_activity) {
 
     private fun bindActions() {
         backButton.setOnClickListener {
-            parentFragmentManager.popBackStack()
+            activity?.onBackPressedDispatcher?.onBackPressed()
         }
 
         editButton.setOnClickListener {
