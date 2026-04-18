@@ -15,6 +15,9 @@ object RetrofitClient {
     @Volatile
     private var profileApiService: ProfileApiService? = null
 
+    @Volatile
+    private var familyApiService: FamilyApiService? = null
+
     fun loginApiService(context: Context): LoginApiService {
         return loginApiService ?: synchronized(this) {
             loginApiService ?: buildRetrofit(context.applicationContext, withAuth = false)
@@ -28,6 +31,15 @@ object RetrofitClient {
             profileApiService ?: buildRetrofit(context.applicationContext, withAuth = true)
                 .create(ProfileApiService::class.java)
                 .also { profileApiService = it }
+        }
+    }
+
+
+    fun familyApiService(context: Context): FamilyApiService {
+        return familyApiService ?: synchronized(this) {
+            familyApiService ?: buildRetrofit(context.applicationContext, withAuth = true)
+                .create(FamilyApiService::class.java)
+                .also { familyApiService = it }
         }
     }
 
@@ -49,13 +61,5 @@ object RetrofitClient {
             .client(okHttpClient.build())
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-    }
-    
-    val instance:FamilyApiService by lazy {
-        val retrofit= Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-        retrofit.create(FamilyApiService::class.java)
     }
 }

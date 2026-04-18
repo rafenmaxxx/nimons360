@@ -34,6 +34,7 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/nav_home_icon_view"
                 android:layout_width="74dp"
                 android:layout_height="34dp"
                 android:background="@drawable/home_tab_selected_bg"
@@ -42,6 +43,7 @@
                 android:textSize="16sp" />
 
             <TextView
+                android:id="@+id/nav_home_label_view"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
@@ -59,6 +61,7 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/nav_map_icon_view"
                 android:layout_width="34dp"
                 android:layout_height="34dp"
                 android:gravity="center"
@@ -69,6 +72,7 @@
 
 
             <TextView
+                android:id="@+id/nav_map_label_view"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
@@ -85,6 +89,7 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/nav_families_icon_view"
                 android:layout_width="34dp"
                 android:layout_height="34dp"
                 android:gravity="center"
@@ -93,6 +98,7 @@
                 android:textSize="16sp" />
 
             <TextView
+                android:id="@+id/nav_families_label_view"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"

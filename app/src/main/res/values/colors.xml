@@ -37,4 +37,9 @@
     <color name="home_member_purple">#7B1FA2</color>
     <color name="home_member_orange">#EF6C00</color>
     <color name="home_member_magenta">#C2185B</color>
+
+    <color name="home_primary">#1565C0</color>
+    <color name="home_card_surface">#FFFBFE</color>
+    <color name="home_divider">#ECE6F0</color>
+    <color name="home_background">#E3EEFF</color>
 </resources>

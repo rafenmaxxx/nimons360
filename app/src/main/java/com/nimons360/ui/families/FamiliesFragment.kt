@@ -1,6 +1,5 @@
 package com.nimons360.ui.families
 
-import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -15,6 +14,7 @@ import com.nimons360.data.local.AppDatabase
 import com.nimons360.data.local.PinnedFamilyEntity
 import com.nimons360.data.model.family.FamilyItem
 import com.nimons360.data.remote.RetrofitClient
+import com.nimons360.data.repository.FamilyRepository
 import com.nimons360.databinding.FragmentFamiliesBinding
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -26,6 +26,7 @@ class FamiliesFragment : Fragment() {
     private lateinit var allAdapter: FamilyAdapter
     private lateinit var pinnedAdapter: FamilyAdapter
     private lateinit var database: AppDatabase
+    private lateinit var familyRepository: FamilyRepository
 
     private var currentApiList = listOf<FamilyItem>()
 
@@ -45,6 +46,9 @@ class FamiliesFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        familyRepository = FamilyRepository(
+            apiService = RetrofitClient.familyApiService(requireContext().applicationContext)
+        )
         database = AppDatabase.getDatabase(requireContext())
         setupRecyclerViews()
         setupFilters()
@@ -52,6 +56,7 @@ class FamiliesFragment : Fragment() {
 
         binding.fabAddFamily.setOnClickListener {
             (activity as? MainActivity)?.replaceFragment(CreateFamilyFragment(), addToBackStack = true)
+
         }
 
         observePinnedFamilies()
@@ -86,28 +91,19 @@ class FamiliesFragment : Fragment() {
         }
     }
 
-    private fun getSavedToken(): String {
-        val sharedPref = requireContext().getSharedPreferences("NIMONS_PREF", Context.MODE_PRIVATE)
-        return sharedPref.getString("TOKEN", "") ?: ""
-    }
-
     private fun fetchFamilies(onlyMine: Boolean) {
         viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val token = "Bearer ${getSavedToken()}"
-                val response = if (onlyMine) {
-                    RetrofitClient.instance.getMyFamilies(token)
-                } else {
-                    RetrofitClient.instance.getAllFamilies(token)
-                }
-                if (response.isSuccessful) {
-                    currentApiList = response.body()?.data ?: emptyList()
-                    refreshList()
-                } else {
-                    Log.e(TAG, "fetchFamilies Error: ${response.code()} ${response.errorBody()?.string()}")
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "fetchFamilies Exception", e)
+
+            val response = if (onlyMine) {
+                familyRepository.getMyFamilies()
+            } else {
+                familyRepository.getAllFamilies()
+            }
+            response.onSuccess { families ->
+                currentApiList = families
+                refreshList()
+            }.onFailure { error ->
+                Log.e(TAG, "fetchFamilies failed", error)
             }
         }
     }
