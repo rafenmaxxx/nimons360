@@ -1,0 +1,406 @@
+openapi: 3.0.3
+info:
+  title: Nimons360 API
+  description: API documentation for Nimons360 family tracking application.
+  version: 1.0.0
+servers:
+  - url: https://mad.labpro.hmif.dev
+    description: Production server
+paths:
+  /api/login:
+    post:
+      summary: Login
+      operationId: login
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLoginRequest'
+      responses:
+        '200':
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+
+  /api/me:
+    get:
+      summary: Get current user profile
+      operationId: getProfile
+      tags:
+        - Profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profile data retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+    patch:
+      summary: Update user profile
+      operationId: updateProfile
+      tags:
+        - Profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProfileRequest'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+
+  /api/families:
+    get:
+      summary: Get all families
+      operationId: getAllFamilies
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of all families
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyListResponse'
+    post:
+      summary: Create a new family
+      operationId: createFamily
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFamilyRequest'
+      responses:
+        '200':
+          description: Family created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyDetailResponse'
+
+  /api/families/discover:
+    get:
+      summary: Get 5 Random Families
+      description: Take 5 random families that the current user have yet join.
+      operationId: discoverFamilies
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of random families
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscoverFamiliesResponse'
+
+  /api/families/{familyId}:
+    get:
+      summary: Get family detail
+      operationId: getFamilyDetail
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: familyId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Family details retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyDetailResponse'
+
+  /api/families/join:
+    post:
+      summary: Join a family
+      operationId: joinFamily
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinFamilyRequest'
+      responses:
+        '200':
+          description: Join status returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JoinFamilyResponse'
+
+  /api/families/leave:
+    post:
+      summary: Leave a family
+      operationId: leaveFamily
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveFamilyRequest'
+      responses:
+        '200':
+          description: Leave status returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveFamilyResponse'
+
+  /api/me/families:
+    get:
+      summary: Get families that i have join
+      operationId: getMyFamilies
+      tags:
+        - Family
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of my families
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyListResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CreateLoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    LoginResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/LoginData'
+
+    LoginData:
+      type: object
+      properties:
+        token:
+          type: string
+        expiresAt:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserData'
+
+    UserData:
+      type: object
+      properties:
+        id:
+          type: integer
+        nim:
+          type: string
+        email:
+          type: string
+        fullName:
+          type: string
+
+    ProfileResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ProfileData'
+
+    ProfileData:
+      type: object
+      properties:
+        id:
+          type: integer
+        nim:
+          type: string
+        email:
+          type: string
+        fullName:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    CreateProfileRequest:
+      type: object
+      required:
+        - fullName
+      properties:
+        fullName:
+          type: string
+
+    CreateFamilyRequest:
+      type: object
+      required:
+        - name
+        - iconUrl
+      properties:
+        name:
+          type: string
+        iconUrl:
+          type: string
+
+    FamilyDetailResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/FamilyDetail'
+
+    FamilyDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        iconUrl:
+          type: string
+        isMember:
+          type: boolean
+        familyCode:
+          type: string
+          nullable: true
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemberDetail'
+        createdAt:
+          type: string
+
+    MemberDetail:
+      type: object
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+
+    FamilyListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyItem'
+
+    FamilyItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        iconUrl:
+          type: string
+
+    DiscoverFamiliesResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiscoverFamilyItem'
+
+    DiscoverFamilyItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        iconUrl:
+          type: string
+        createdAt:
+          type: string
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemberDetail'
+
+    JoinFamilyRequest:
+      type: object
+      required:
+        - familyId
+        - familyCode
+      properties:
+        familyId:
+          type: integer
+        familyCode:
+          type: string
+
+    JoinFamilyResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/JoinStatus'
+
+    JoinStatus:
+      type: object
+      properties:
+        joined:
+          type: boolean
+
+    LeaveFamilyRequest:
+      type: object
+      required:
+        - familyId
+      properties:
+        familyId:
+          type: integer
+
+    LeaveFamilyResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/LeaveStatus'
+
+    LeaveStatus:
+      type: object
+      properties:
+        left:
+          type: boolean
