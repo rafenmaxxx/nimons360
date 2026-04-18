@@ -1,12 +1,16 @@
 package com.nimons360
 
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -18,6 +22,7 @@ import com.nimons360.ui.families.FamiliesFragment
 import com.nimons360.ui.home.HomeFragment
 import com.nimons360.ui.map.MapFragment
 import com.nimons360.ui.profile.ProfileFragment
+import com.nimons360.util.ConnectivityObserver
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -32,6 +37,8 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
     private lateinit var navMapIconView: TextView
     private lateinit var navMapLabelView: TextView
     private lateinit var mainAddButton: FloatingActionButton
+    private lateinit var connectivityObserver: ConnectivityObserver
+    private var disconnectedDialog: AlertDialog? = null
 
 
 
@@ -48,6 +55,8 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         super.onCreate(savedInstanceState)
         hideSystemUI()
         Log.d(TAG, "onCreate: started")
+        connectivityObserver = ConnectivityObserver(applicationContext)
+        initializeDisconnectedDialog()
 
         val hasToken = runCatching {
             !EncryptedTokenStore(applicationContext).getAccessToken().isNullOrBlank()
@@ -75,6 +84,25 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         supportFragmentManager.addOnBackStackChangedListener {
             syncBottomNavWithCurrentScreen()
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        connectivityObserver.start { isConnected ->
+            runOnUiThread {
+                if (isConnected) {
+                    dismissDisconnectedDialog()
+                } else {
+                    showDisconnectedDialog()
+                }
+            }
+        }
+    }
+
+    override fun onStop() {
+        connectivityObserver.stop()
+        dismissDisconnectedDialog()
+        super.onStop()
     }
 
     private fun bindNavigation() {
@@ -227,6 +255,29 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         mainAddButton.visibility = if (visible) View.VISIBLE else View.GONE
         mainAddButton.isEnabled = visible
         mainAddButton.isClickable = visible
+    }
+
+    private fun showDisconnectedDialog() {
+        if (isFinishing || isDestroyed) return
+        val dialog = disconnectedDialog ?: return
+        if (dialog.isShowing) return
+        dialog.show()
+    }
+
+    private fun dismissDisconnectedDialog() {
+        disconnectedDialog?.dismiss()
+    }
+
+    private fun initializeDisconnectedDialog() {
+        if (disconnectedDialog != null) return
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_disconnected, null)
+        disconnectedDialog = AlertDialog.Builder(this)
+            .setView(dialogView)
+            .setCancelable(false)
+            .create()
+            .also { dialog ->
+                dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            }
     }
 
     companion object {
