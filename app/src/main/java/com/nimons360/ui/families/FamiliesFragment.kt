@@ -19,6 +19,7 @@ import com.nimons360.data.repository.ProfileRepository
 import com.nimons360.databinding.FragmentFamiliesBinding
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import com.nimons360.R
 
 class FamiliesFragment : Fragment() {
     private var _binding: FragmentFamiliesBinding? = null
@@ -99,8 +100,29 @@ class FamiliesFragment : Fragment() {
     }
 
     private fun setupFilters() {
-        binding.chipAll.setOnClickListener { fetchFamilies(onlyMine = false) }
-        binding.chipMyFamilies.setOnClickListener { fetchFamilies(onlyMine = true) }
+        binding.chipAll.setOnClickListener {
+            updateChipStyles(isAllSelected = true)
+            fetchFamilies(onlyMine = false)
+        }
+        binding.chipMyFamilies.setOnClickListener {
+            updateChipStyles(isAllSelected = false)
+            fetchFamilies(onlyMine = true)
+        }
+        updateChipStyles(isAllSelected = true)
+    }
+
+    private fun updateChipStyles(isAllSelected: Boolean){
+        if (isAllSelected){
+            binding.chipAll.setChipBackgroundColorResource(R.color.biru)
+            binding.chipAll.setTextColor(resources.getColor(R.color.white, null))
+            binding.chipMyFamilies.setChipBackgroundColorResource(R.color.white)
+            binding.chipMyFamilies.setTextColor(resources.getColor(R.color.black, null))
+        } else {
+            binding.chipMyFamilies.setChipBackgroundColorResource(R.color.biru)
+            binding.chipMyFamilies.setTextColor(resources.getColor(R.color.white, null))
+            binding.chipAll.setChipBackgroundColorResource(R.color.white)
+            binding.chipAll.setTextColor(resources.getColor(R.color.black, null))
+        }
     }
 
     private fun setupSearch() {
@@ -162,6 +184,22 @@ class FamiliesFragment : Fragment() {
 
                 binding.pinnedLabel.visibility = if (pinnedData.isEmpty()) View.GONE else View.VISIBLE
                 binding.familiesLabel.visibility = if (unpinnedData.isEmpty()) View.GONE else View.VISIBLE
+
+                val isMineFilter=binding.chipMyFamilies.isChecked
+                val isEmpty=filteredList.isEmpty()
+
+                if (isEmpty){
+                    if (isMineFilter){
+                        binding.tcNoMyFamilies.visibility=View.VISIBLE
+                        binding.tvNoFamiliesAll.visibility=View.GONE
+                    } else {
+                        binding.tcNoMyFamilies.visibility=View.GONE
+                        binding.tvNoFamiliesAll.visibility=View.VISIBLE
+                    }
+                } else {
+                    binding.tcNoMyFamilies.visibility=View.GONE
+                    binding.tvNoFamiliesAll.visibility=View.GONE
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "refreshList Exception", e)
             }

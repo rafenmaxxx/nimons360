@@ -69,6 +69,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:paddingHorizontal="16dp"
+                app:selectionRequired="true"
                 app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
@@ -76,14 +77,15 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/all_filter"
-                    android:textColor="@color/black" />
+                    android:checked="true"
+                    app:chipIconVisible="false" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipMyFamilies"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/my_family_filter"
-                    android:textColor="@color/black" />
+                    app:chipIconVisible="false" />
             </com.google.android.material.chip.ChipGroup>
 
             <TextView
@@ -129,6 +131,30 @@
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false"
                 tools:listitem="@layout/item_family" />
+
+            <TextView
+                android:id="@+id/tvNoFamiliesAll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:gravity="center"
+                android:text="@string/no_family_exist"
+                android:textColor="@color/grey"
+                android:textSize="16sp"
+                android:visibility="gone"
+                tools:visibility="visible"/>
+
+            <TextView
+                android:id="@+id/tcNoMyFamilies"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:gravity="center"
+                android:text="@string/zero_my_families"
+                android:textColor="@color/grey"
+                android:textSize="16sp"
+                android:visibility="gone"
+                tools:visibility="visible"/>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
