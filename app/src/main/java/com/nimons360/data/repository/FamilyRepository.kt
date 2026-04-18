@@ -33,6 +33,16 @@ class FamilyRepository(
         }
     }
 
+    suspend fun getDiscoverFamilies(): Result<List<FamilyItem>> {
+        return runCatching {
+            val response = apiService.getDiscoverFamilies()
+            if (!response.isSuccessful) throw IllegalStateException("error ${response.code()}")
+
+            val body = response.body() ?: throw IllegalStateException("Discover families response empty")
+            body.data
+        }
+    }
+
     suspend fun createFamily(name: String, iconUrl: String): Result<FamilyDetail> {
         return runCatching {
             val response = apiService.createFamily(CreateFamilyRequest(name = name, iconUrl = iconUrl))
