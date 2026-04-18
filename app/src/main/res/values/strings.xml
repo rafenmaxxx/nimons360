@@ -66,7 +66,6 @@
     <string name="home_title">Welcome Home</string>
     <string name="logout">Logout</string>
 
-    <string name="home_avatar_initial">L</string>
     <string name="home_my_families">My Families</string>
     <string name="home_discover_families">Discover Families</string>
     <string name="home_family_1_name">Maulana Family</string>
@@ -100,8 +99,8 @@
     <string name="profile_title">Profile</string>
     <string name="profile_back">Back to home</string>
     <string name="profile_edit">Edit display name</string>
-    <string name="profile_default_name">Labpro ITB</string>
-    <string name="profile_default_email">labpro@std.stei.itb.ac.id</string>
+    <string name="profile_default_name">--- -----</string>
+    <string name="profile_default_email">00000000@std.stei.itb.ac.id</string>
     <string name="profile_edit_name_title">Edit Name</string>
     <string name="profile_display_name_hint">Display name</string>
     <string name="profile_name_helper">This name is visible to your family members</string>

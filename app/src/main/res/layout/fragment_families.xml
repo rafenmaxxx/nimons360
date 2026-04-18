@@ -159,15 +159,5 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabAddFamily"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
-        android:clickable="true"
-        android:contentDescription="@string/create_btn"
-        android:focusable="true"
-        app:srcCompat="@drawable/sharp_add_black_36" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

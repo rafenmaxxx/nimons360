@@ -68,7 +68,7 @@ class ProfileFragment : Fragment(R.layout.profile_activity) {
     private fun renderProfile(displayName: String, email: String) {
         displayNameText.text = displayName
         emailText.text = email
-        avatarInitialText.text = displayName.firstOrNull()?.uppercase() ?: getString(R.string.home_avatar_initial)
+        avatarInitialText.text = displayName.take(1).uppercase()
     }
 
     private fun renderProfile(profile: ProfileData) {
@@ -89,7 +89,7 @@ class ProfileFragment : Fragment(R.layout.profile_activity) {
 
     private fun bindActions() {
         backButton.setOnClickListener {
-            parentFragmentManager.popBackStack()
+            activity?.onBackPressedDispatcher?.onBackPressed()
         }
 
         editButton.setOnClickListener {
