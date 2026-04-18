@@ -3,8 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/home_background"
-    android:orientation="vertical">
+    android:background="@color/putih_terang"
+    android:orientation="vertical"
+    >
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,13 +17,11 @@
 
         <ImageButton
             android:id="@+id/profile_back_button"
-            android:layout_width="25dp"
-            android:layout_height="20dp"
-            android:background="@android:color/transparent"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackground"
             android:contentDescription="@string/profile_back"
-            android:padding="6dp"
-            android:src="@drawable/left_arrow"
-            app:tint="@null" />
+            app:srcCompat="?attr/homeAsUpIndicator" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -38,7 +37,10 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="36dp"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:background="@color/putih_terang"
+        >
+
 
         <FrameLayout
             android:layout_width="120dp"
@@ -95,27 +97,35 @@
         android:layout_marginTop="18dp"
         android:background="@color/home_divider" />
 
-    <Button
-        android:id="@+id/profile_sign_out_button"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginHorizontal="14dp"
-        android:layout_marginTop="30dp"
-        android:background="@drawable/home_card_bg"
-        android:backgroundTint="@null"
-        app:backgroundTint="@null"
-        android:text="@string/profile_sign_out"
-        android:textAllCaps="false"
-        android:textColor="@color/merah_gelap"
-        android:textSize="19sp" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/putih_gelap"
+        android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="18dp"
-        android:text="@string/profile_footer"
-        android:textColor="@color/teks_abu_abu"
-        android:textSize="12sp" />
+        <Button
+            android:id="@+id/profile_sign_out_button"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="14dp"
+            android:layout_marginTop="30dp"
+            android:background="@drawable/home_card_bg"
+            android:backgroundTint="@null"
+            app:backgroundTint="@null"
+            android:text="@string/profile_sign_out"
+            android:textAllCaps="false"
+            android:textColor="@color/merah_gelap"
+            android:textSize="19sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="18dp"
+            android:text="@string/profile_footer"
+            android:textColor="@color/teks_abu_abu"
+            android:textSize="12sp" />
+    </LinearLayout>
 
 </LinearLayout>

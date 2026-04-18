@@ -1,8 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Ms1_k01_por" parent="Theme.Material3.DayNight.NoActionBar" />
-    <style name="CircleImage">
+    <style name="Theme.Ms1_k01_por" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/biru_gelap</item>
+        <item name="colorOnPrimary">@color/putih_terang</item>
+        <item name="colorPrimaryContainer">@color/biru_terang</item>
+        <item name="colorOnPrimaryContainer">@color/teks_hitam</item>
+
+        <item name="colorSecondary">@color/home_member_blue</item>
+        <item name="colorOnSecondary">@color/putih_terang</item>
+
+        <item name="colorSurface">@color/home_card_surface</item>
+        <item name="colorOnSurface">@color/teks_hitam</item>
+        <item name="colorSurfaceVariant">@color/putih_gelap</item>
+        <item name="colorOnSurfaceVariant">@color/teks_hitam_agak_abu</item>
+        <item name="android:colorBackground">@color/home_background</item>
+
+        <item name="colorOutline">@color/home_divider</item>
+
+        <item name="colorError">@color/merah_gelap</item>
+        <item name="colorOnError">@color/putih_terang</item>
+
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+
+    <style name="CircleImage" parent="ShapeAppearance.Material3.Corner.None">
         <item name="cornerSize">50%</item>
     </style>
 </resources>
