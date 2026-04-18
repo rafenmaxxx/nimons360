@@ -1,7 +1,6 @@
 package com.nimons360
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -13,6 +12,7 @@ import com.nimons360.data.local.security.EncryptedTokenStore
 import com.nimons360.ui.auth.LoginActivity
 import com.nimons360.ui.families.FamiliesFragment
 import com.nimons360.ui.home.HomeFragment
+import com.nimons360.ui.map.MapFragment
 import com.nimons360.ui.profile.ProfileFragment
 
 class MainActivity : AppCompatActivity(), HomeFragment.Host {
@@ -78,7 +78,7 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
 
         findViewById<View>(R.id.nav_map).setOnClickListener {
             Log.d(TAG, "nav_map clicked")
-//            TODO
+            navigateToRoot(MapFragment())
         }
     }
 
@@ -87,13 +87,6 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         setBottomNavVisible(visible = true)
         setSelectedTab(Tab.HOME)
         Log.d(TAG, "showHome: fragment loaded")
-    }
-
-    private fun showFamilies() {
-        replaceFragment(FamiliesFragment(), addToBackStack = false)
-        setBottomNavVisible(visible = true)
-        setSelectedTab(Tab.FAMILIES)
-        Log.d(TAG, "showFamilies: fragment loaded")
     }
 
     private fun navigateToRoot(fragment: Fragment) {
@@ -105,8 +98,10 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
         replaceFragment(fragment, addToBackStack = false)
         setBottomNavVisible(visible = true)
+
         when (fragment) {
             is FamiliesFragment -> setSelectedTab(Tab.FAMILIES)
+            is MapFragment -> setSelectedTab(Tab.MAP)
             else -> setSelectedTab(Tab.HOME)
         }
     }
@@ -137,20 +132,19 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         showProfile()
     }
 
-    fun openProfileFromHome() {
-        showProfile()
-    }
-
     private fun syncBottomNavWithCurrentScreen() {
         val current = supportFragmentManager.findFragmentById(R.id.main_fragment_container)
         val isProfileOpen = current is ProfileFragment
         setBottomNavVisible(visible = !isProfileOpen)
+
         if (!isProfileOpen) {
             when (current) {
                 is FamiliesFragment -> setSelectedTab(Tab.FAMILIES)
+                is MapFragment -> setSelectedTab(Tab.MAP)
                 else -> setSelectedTab(Tab.HOME)
             }
         }
+
         Log.d(TAG, "syncBottomNavWithCurrentScreen: isProfileOpen=$isProfileOpen")
     }
 
@@ -163,16 +157,17 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         navFamiliesIconView.background = if (tab == Tab.FAMILIES) selectedBg else null
         navMapIconView.background = if (tab == Tab.MAP) selectedBg else null
 
-        navHomeLabelView.setTextColor(if (tab == Tab.HOME) selectedColor else unselectedColor)
-        navFamiliesLabelView.setTextColor(if (tab == Tab.FAMILIES) selectedColor else unselectedColor)
-        navMapLabelView.setTextColor(if (tab == Tab.MAP) selectedColor else unselectedColor)
-        navHomeLabelView.setTypeface(null, if (tab == Tab.HOME) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-        navFamiliesLabelView.setTypeface(null, if (tab == Tab.FAMILIES) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-        navMapLabelView.setTypeface(null, if (tab == Tab.MAP) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-
         navHomeIconView.setTextColor(if (tab == Tab.HOME) selectedColor else unselectedColor)
         navFamiliesIconView.setTextColor(if (tab == Tab.FAMILIES) selectedColor else unselectedColor)
         navMapIconView.setTextColor(if (tab == Tab.MAP) selectedColor else unselectedColor)
+
+        navHomeLabelView.setTextColor(if (tab == Tab.HOME) selectedColor else unselectedColor)
+        navFamiliesLabelView.setTextColor(if (tab == Tab.FAMILIES) selectedColor else unselectedColor)
+        navMapLabelView.setTextColor(if (tab == Tab.MAP) selectedColor else unselectedColor)
+
+        navHomeLabelView.setTypeface(null, if (tab == Tab.HOME) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+        navFamiliesLabelView.setTypeface(null, if (tab == Tab.FAMILIES) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+        navMapLabelView.setTypeface(null, if (tab == Tab.MAP) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
     }
 
     private fun setBottomNavVisible(visible: Boolean) {
