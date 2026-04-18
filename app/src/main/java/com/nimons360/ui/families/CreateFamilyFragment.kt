@@ -62,6 +62,10 @@ class CreateFamilyFragment : Fragment() {
                 Toast.makeText(requireContext(), "Family name cannot be empty", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+            if (name.length>40){
+                Toast.makeText(requireContext(), "Family name cannot be longer than 40 characters", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             if (selectedUrl == null) {
                 Toast.makeText(requireContext(), "Please select an icon", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener

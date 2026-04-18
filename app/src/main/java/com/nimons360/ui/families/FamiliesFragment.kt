@@ -15,9 +15,11 @@ import com.nimons360.data.local.PinnedFamilyEntity
 import com.nimons360.data.model.family.FamilyItem
 import com.nimons360.data.remote.RetrofitClient
 import com.nimons360.data.repository.FamilyRepository
+import com.nimons360.data.repository.ProfileRepository
 import com.nimons360.databinding.FragmentFamiliesBinding
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import com.nimons360.R
 
 class FamiliesFragment : Fragment() {
     private var _binding: FragmentFamiliesBinding? = null
@@ -27,8 +29,10 @@ class FamiliesFragment : Fragment() {
     private lateinit var pinnedAdapter: FamilyAdapter
     private lateinit var database: AppDatabase
     private lateinit var familyRepository: FamilyRepository
+    private lateinit var profileRepository: ProfileRepository
 
     private var currentApiList = listOf<FamilyItem>()
+    private var userId: String? = null
 
     companion object {
         private const val TAG = "FamiliesFragment"
@@ -49,14 +53,29 @@ class FamiliesFragment : Fragment() {
         familyRepository = FamilyRepository(
             apiService = RetrofitClient.familyApiService(requireContext().applicationContext)
         )
+        profileRepository = ProfileRepository(
+            apiService = RetrofitClient.profileApiService(requireContext().applicationContext)
+        )
         database = AppDatabase.getDatabase(requireContext())
         setupRecyclerViews()
         setupFilters()
         setupSearch()
 
 
-        observePinnedFamilies()
-        fetchFamilies(onlyMine = false)
+        fetchUserAndData()
+    }
+
+    private fun fetchUserAndData() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            profileRepository.getProfile().onSuccess { profile ->
+                userId = profile.id.toString()
+                observePinnedFamilies()
+                fetchFamilies(onlyMine = false)
+            }.onFailure {
+                Log.e(TAG, "Failed to fetch profile", it)
+                fetchFamilies(onlyMine = false)
+            }
+        }
     }
 
     private fun setupRecyclerViews() {
@@ -77,8 +96,29 @@ class FamiliesFragment : Fragment() {
     }
 
     private fun setupFilters() {
-        binding.chipAll.setOnClickListener { fetchFamilies(onlyMine = false) }
-        binding.chipMyFamilies.setOnClickListener { fetchFamilies(onlyMine = true) }
+        binding.chipAll.setOnClickListener {
+            updateChipStyles(isAllSelected = true)
+            fetchFamilies(onlyMine = false)
+        }
+        binding.chipMyFamilies.setOnClickListener {
+            updateChipStyles(isAllSelected = false)
+            fetchFamilies(onlyMine = true)
+        }
+        updateChipStyles(isAllSelected = true)
+    }
+
+    private fun updateChipStyles(isAllSelected: Boolean){
+        if (isAllSelected){
+            binding.chipAll.setChipBackgroundColorResource(R.color.biru)
+            binding.chipAll.setTextColor(resources.getColor(R.color.white, null))
+            binding.chipMyFamilies.setChipBackgroundColorResource(R.color.white)
+            binding.chipMyFamilies.setTextColor(resources.getColor(R.color.black, null))
+        } else {
+            binding.chipMyFamilies.setChipBackgroundColorResource(R.color.biru)
+            binding.chipMyFamilies.setTextColor(resources.getColor(R.color.white, null))
+            binding.chipAll.setChipBackgroundColorResource(R.color.white)
+            binding.chipAll.setTextColor(resources.getColor(R.color.black, null))
+        }
     }
 
     private fun setupSearch() {
@@ -105,9 +145,10 @@ class FamiliesFragment : Fragment() {
     }
 
     private fun observePinnedFamilies() {
+        val uid = userId ?: return
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                database.familyDao().getAllPinned().collectLatest {
+                database.familyDao().getAllPinned(uid).collectLatest {
                     refreshList()
                 }
             } catch (e: Exception) {
@@ -117,10 +158,11 @@ class FamiliesFragment : Fragment() {
     }
 
     private fun refreshList() {
+        val uid = userId ?: return
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val query = binding.etSearch.text.toString().trim()
-                val pinnedEntities = database.familyDao().getAllPinnedOnce()
+                val pinnedEntities = database.familyDao().getAllPinnedOnce(uid)
                 val pinnedIds = pinnedEntities.map { it.id }.toSet()
 
                 // search
@@ -138,6 +180,22 @@ class FamiliesFragment : Fragment() {
 
                 binding.pinnedLabel.visibility = if (pinnedData.isEmpty()) View.GONE else View.VISIBLE
                 binding.familiesLabel.visibility = if (unpinnedData.isEmpty()) View.GONE else View.VISIBLE
+
+                val isMineFilter=binding.chipMyFamilies.isChecked
+                val isEmpty=filteredList.isEmpty()
+
+                if (isEmpty){
+                    if (isMineFilter){
+                        binding.tcNoMyFamilies.visibility=View.VISIBLE
+                        binding.tvNoFamiliesAll.visibility=View.GONE
+                    } else {
+                        binding.tcNoMyFamilies.visibility=View.GONE
+                        binding.tvNoFamiliesAll.visibility=View.VISIBLE
+                    }
+                } else {
+                    binding.tcNoMyFamilies.visibility=View.GONE
+                    binding.tvNoFamiliesAll.visibility=View.GONE
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "refreshList Exception", e)
             }
@@ -145,12 +203,13 @@ class FamiliesFragment : Fragment() {
     }
 
     private fun togglePin(family: FamilyItem) {
+        val uid = userId ?: return
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val dao = database.familyDao()
-                val entity = PinnedFamilyEntity(family.id, family.name, family.iconUrl)
+                val entity = PinnedFamilyEntity(family.id, uid, family.name, family.iconUrl)
 
-                if (dao.isPinned(family.id)) {
+                if (dao.isPinned(family.id, uid)) {
                     dao.unpinFamily(entity)
                 } else {
                     dao.pinFamily(entity)

@@ -1,11 +1,11 @@
 package com.nimons360.data.local
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
 
-@Entity(tableName = "pinned_families")
+@Entity(tableName = "pinned_families", primaryKeys = ["id", "userId"])
 data class PinnedFamilyEntity(
-    @PrimaryKey val id: Int,
+    val id: Int,
+    val userId: String,
     val name: String,
     val iconUrl: String
 )

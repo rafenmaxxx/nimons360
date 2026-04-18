@@ -13,6 +13,12 @@ class MemberAdapter(
     private val currentUserEmail: String? = null
 ) : RecyclerView.Adapter<MemberAdapter.MemberViewHolder>() {
 
+    private val sortedMembers = if (currentUserEmail != null) {
+        members.sortedByDescending { it.email == currentUserEmail }
+    } else {
+        members
+    }
+
     inner class MemberViewHolder(private val binding: ItemMemberBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
@@ -47,8 +53,8 @@ class MemberAdapter(
     }
 
     override fun onBindViewHolder(holder: MemberViewHolder, position: Int) {
-        holder.bind(members[position])
+        holder.bind(sortedMembers[position])
     }
 
-    override fun getItemCount(): Int = members.size
+    override fun getItemCount(): Int = sortedMembers.size
 }

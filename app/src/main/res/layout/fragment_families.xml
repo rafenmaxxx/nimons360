@@ -14,18 +14,23 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
             android:paddingBottom="80dp">
 
             <TextView
                 android:id="@+id/tvTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="19dp"
-                android:layout_marginBottom="16dp"
+                android:paddingVertical="19dp"
                 android:text="@string/families_title"
                 android:textColor="@color/black"
+                android:background="@color/white"
+                android:paddingHorizontal="16dp"
                 android:textSize="22sp" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/black"
+                android:layout_marginBottom="16dp"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -33,6 +38,7 @@
                 android:background="@drawable/bg_search_family"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
                 android:padding="4dp">
 
                 <ImageView
@@ -62,6 +68,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:paddingHorizontal="16dp"
+                app:selectionRequired="true"
                 app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
@@ -69,14 +77,15 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/all_filter"
-                    android:textColor="@color/black" />
+                    android:checked="true"
+                    app:chipIconVisible="false" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipMyFamilies"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/my_family_filter"
-                    android:textColor="@color/black" />
+                    app:chipIconVisible="false" />
             </com.google.android.material.chip.ChipGroup>
 
             <TextView
@@ -91,6 +100,7 @@
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:visibility="gone"
+                android:paddingHorizontal="16dp"
                 tools:visibility="visible" />
 
             <androidx.recyclerview.widget.RecyclerView
@@ -98,6 +108,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false"
+                android:paddingHorizontal="16dp"
                 tools:listitem="@layout/item_family" />
 
             <TextView
@@ -110,14 +121,40 @@
                 android:textAllCaps="true"
                 android:textColor="@color/grey"
                 android:textSize="12sp"
+                android:paddingHorizontal="16dp"
                 android:textStyle="bold" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvFamilies"
+                android:paddingHorizontal="16dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false"
                 tools:listitem="@layout/item_family" />
+
+            <TextView
+                android:id="@+id/tvNoFamiliesAll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:gravity="center"
+                android:text="@string/no_family_exist"
+                android:textColor="@color/grey"
+                android:textSize="16sp"
+                android:visibility="gone"
+                tools:visibility="visible"/>
+
+            <TextView
+                android:id="@+id/tcNoMyFamilies"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:gravity="center"
+                android:text="@string/zero_my_families"
+                android:textColor="@color/grey"
+                android:textSize="16sp"
+                android:visibility="gone"
+                tools:visibility="visible"/>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

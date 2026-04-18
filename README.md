@@ -1,17 +1,103 @@
-# if3210-ms1-tubes-2026
-Template repository Tugas Besar MAD Milestone #1
+# K01/G16 - Nimons360 - IF3210 Tubes 1 Android
 
-## Build Requirements
-- Android Studio Hedgehog+ (or compatible)
-- JDK 11
-- Android SDK (compileSdk 35)
+## Daftar Isi
+1. [Mengenai Nimons360](#mengenai-nimons360)
+2. [Library](#library)
+3. [Requirement](#requirement)
+4. [Instalasi](#instalasi)
+5. [How to Run](#how-to-run)
+6. [Kelompok](#kelompok)
+7. [Antarmuka Aplikasi](#antarmuka-aplikasi)
 
-```
-$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
-$env:Path="$env:JAVA_HOME\bin;$env:Path"
-.\gradlew.bat :app:compileDebugKotlin --no-daemon
-```
-Use Gradle Wrapper:
-`./gradlew assembleDebug` (macOS/Linux)
-`gradlew.bat assembleDebug` (Windows)
+## Mengenai Nimons360
+Nimons360 adalah aplikasi mobile yang berguna untuk melacak keberadaan anggota keluarga. Nimons360 dibuat dengan menggunakan bahasa pemrograman Kotlin. Server Backend Nimons360 menggunakan server yang telah disediakan.### Fitur
 
+| Fitur                  | Penjelasan                                                                                                                    |
+|------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| Login                  | Pengguna dapat masuk ke akun valid di aplikasi dengan memasukkan email dan kata sandi                                         |
+| Logout                 | Pengguna dapat keluar dari aplikasi                                                                                           |
+| Header                 | Menyediakan tombol untuk pergi ke halaman profil                                                                              |
+| Profile                | Menampilkan nama dan email pengguna serta menyediakan tombol untuk melakukan edit nama                                        |
+| Navigation Bar         | Menyediakan tombol navigasi untuk pergi ke halaman home, map, dan families                                                    |
+| Homepage               | Menampilkan daftar family yang sudah dimasuki pengguna dan 5 family acak                                                      |
+| Map                    | Menampilkan peta interaktif yang menampilkan posisi pengguna dan anggota family secara live                                   |
+| Families               | Menampilkan daftar family yang ada pada aplikasi                                                                              |
+| Pin Family             | Pengguna dapat melakukan pin kepada family sehingga pinned family terdapat pada tampilan paling atas halaman families         |
+| Create Family          | Pengguna dapat membuat family baru dan akan otomatis tergabung sebagai member pada family yang dibuat                         |
+| Detail Family          | Menampilkan detail suatu family beserta anggota family. Mempunyai tombol untuk bergabung dengan family dan keluar dari family |
+| Join Family            | Pengguna dapat bergabung dengan family yang ada di aplikasi dengan memasukkan kode family tersebut                            |
+| Leave Family           | Pengguna dapat keluar dari family yang dirinya tergabung                                                                      |
+| Search & Filter Family | Pengguna dapat melakukan pencarian pada nama family dan melakukan filter untuk "my families"                                   |
+
+## Library
+Berikut adalah daftar library yang digunakan dalam proyek ini:
+- Jetpack Compose
+- Material Components
+- Core KTX
+- Lifecycle Runtime KTX
+- Coroutines
+- Retrofit
+- Gson Converter
+- OkHttp
+- Room
+- Glide
+- AppCompat
+- RecyclerView
+- MapLibre GL
+- MapLibre Annotation
+- Osmdroid
+- Google Play Services Location
+- ViewBinding
+- Kotlin Annonation Processing Tool
+
+
+## Requirement
+- **Android Studio**: Hedgehog (2023.1.1) atau versi yang lebih baru.
+- **JDK**: Versi 11 atau yang lebih baru.
+- **Android SDK**: Compile SDK versi 35.
+- **Perangkat**: Android dengan API Level minimal 24 (Android 7.0).
+
+## Instalasi
+1. Clone repositori
+   ```bash
+   git clone https://github.com/username/ms1-k01-por.git
+   ```
+2. Buka Android Studio
+3. Buka proyek yang telah di-clone di Android Studio
+4. Tunggu hingga proses **Gradle Sync** selesai
+
+## How to Run
+1. Hubungkan perangkat Android fisik atau jalankan Android Emulator
+2. Klik tombol **Run** (ikon play hijau) di toolbar Android Studio
+3. Jika ingin membuild APK secara manual melalui terminal:
+   - **Windows**:
+     ```bash
+     .\gradlew.bat assembleDebug
+     ```
+   - **macOS/Linux**:
+     ```bash
+     ./gradlew assembleDebug
+     ```
+4. APK hasil build akan berada di direktori `app/build/outputs/apk/debug/`.
+
+## Kelompok
+| NIM      | Nama                           | Tugas                                                | Waktu Pengerjaan |
+|----------|--------------------------------|------------------------------------------------------|------------------|
+| 13523026 | Bertha Soliany Frandi          | Families                                             | 5 hari           |
+| 13523031 | Rafen Max Alesssandro          | Map                                                  | 3 hari           |
+| 13523054 | Aloisius Adrian Stevan Gunawan | Auth, Header, Navbar, Home, Profile, Network Sensing | -                |
+
+## Antarmuka Aplikasi
+Berikut adalah tangkapan layar dari aplikasi Nimons360:
+### Login
+### Profile
+### Home
+### Map
+### Map - User Info
+### Families
+### Create Families
+### Detail Family (user is a member)
+### Join Family
+### Detail Family (user is not a member)
+### Leave Family
+### Network Sensing
