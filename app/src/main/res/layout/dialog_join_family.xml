@@ -5,7 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:padding="24dp"
-    android:gravity="center_horizontal">
+    android:gravity="center_horizontal"
+    android:background="@color/white">
 
     <ImageView
         android:id="@+id/iconGroupJoin"
@@ -42,6 +43,7 @@
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:inputType="textCapCharacters"
         android:hint="@string/code_label"
         app:boxStrokeColor="@color/biru"
         app:hintEnabled="true"
@@ -56,6 +58,7 @@
             android:inputType="textCapCharacters"
             android:maxLength="6"
             android:textSize="20sp"
+            android:maxLines="1"
             android:textStyle="bold"
             android:letterSpacing="0.2"/>
 

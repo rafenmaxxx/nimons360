@@ -62,4 +62,17 @@ object RetrofitClient {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
+
+    fun getAccessToken(context: Context): String? {
+        return EncryptedTokenStore(context.applicationContext).getAccessToken()
+    }
+
+    fun getOkHttpClient(context: Context, withAuth: Boolean): OkHttpClient {
+        val builder = OkHttpClient.Builder()
+        val tokenStore = EncryptedTokenStore(context)
+        builder.addInterceptor(AuthInterceptor(tokenStore))
+            .authenticator(TokenValidator(context.applicationContext, tokenStore))
+
+        return builder.build()
+    }
 }

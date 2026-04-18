@@ -30,7 +30,7 @@
     <string name="members_label">Members</string>
     <string name="leave_btn">Leave Family</string>
     <string name="join_btn">Join Family</string>
-    <string name="join_btn_info">You`ll need the family code to join</string>
+    <string name="join_btn_info">"You'll need the family code to join"</string>
     <string name="join_info">Join this family to see member details and interact with them on the map.</string>
     <string name="you_label">You</string>
     <string name="family_icon">Family Icon</string>
@@ -46,6 +46,7 @@
     <string name="member_avatar">Member avatar</string>
     <string name="label_you">You</string>
     <string name="member_count">%1$d members</string>
+    <string name="no_members_yet">There are no members in this family yet</string>
 
     <!--families page-->
     <string name="search_family">Search families...</string>
@@ -54,6 +55,8 @@
     <string name="pinned_label">Pinned</string>
     <string name="all_families_label">All Families</string>
     <string name="families_title">Families</string>
+    <string name="no_family_exist">There are no families yet</string>
+    <string name="zero_my_families">"You haven't joined any family"</string>
 
     <string name="login_validation_error">Email and password are required</string>
     <string name="login_success">Signed in and token stored securely</string>

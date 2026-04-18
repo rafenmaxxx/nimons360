@@ -29,8 +29,11 @@ class IconAdapter(
             }
 
             itemView.setOnClickListener {
+                val currentPosition = bindingAdapterPosition
+                if (currentPosition == RecyclerView.NO_POSITION) return@setOnClickListener
+
                 val previousPosition = selectedPosition
-                selectedPosition = adapterPosition
+                selectedPosition = currentPosition
                 
                 notifyItemChanged(previousPosition)
                 notifyItemChanged(selectedPosition)

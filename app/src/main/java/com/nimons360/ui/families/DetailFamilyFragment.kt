@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -17,10 +18,14 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.nimons360.data.model.family.FamilyDetail
 import com.nimons360.data.remote.RetrofitClient
 import com.nimons360.data.repository.FamilyRepository
+import com.nimons360.data.repository.ProfileRepository
 import com.nimons360.databinding.DialogJoinFamilyBinding
 import com.nimons360.databinding.DialogLeaveFamilyBinding
 import com.nimons360.databinding.FragmentDetailFamilyBinding
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 class DetailFamilyFragment : Fragment() {
     private var _binding: FragmentDetailFamilyBinding? = null
@@ -28,7 +33,9 @@ class DetailFamilyFragment : Fragment() {
     
     private var familyId: Int = -1
     private var currentFamilyName: String = ""
+    private var currentUserEmail: String? = null
     private lateinit var familyRepository: FamilyRepository
+    private lateinit var profileRepository: ProfileRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,11 +53,15 @@ class DetailFamilyFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val appContext = requireContext().applicationContext
         familyRepository = FamilyRepository(
-            apiService = RetrofitClient.familyApiService(requireContext().applicationContext)
+            apiService = RetrofitClient.familyApiService(appContext)
+        )
+        profileRepository = ProfileRepository(
+            apiService = RetrofitClient.profileApiService(appContext)
         )
         setupListeners()
-        fetchFamilyDetail()
+        fetchProfileAndData()
     }
 
     private fun setupListeners() {
@@ -59,6 +70,15 @@ class DetailFamilyFragment : Fragment() {
         }
         binding.joinFamilyBtn.setOnClickListener { showJoinDialog() }
         binding.leaveFamilyBtn.setOnClickListener { showLeaveDialog() }
+    }
+
+    private fun fetchProfileAndData() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            profileRepository.getProfile().onSuccess { profile ->
+                currentUserEmail = profile.email
+            }
+            fetchFamilyDetail()
+        }
     }
 
     private fun fetchFamilyDetail() {
@@ -75,15 +95,46 @@ class DetailFamilyFragment : Fragment() {
         }
     }
 
+    private fun formatDate(dateString: String): String {
+        return try {
+            val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault())
+            inputFormat.timeZone = TimeZone.getTimeZone("UTC")
+            val date = inputFormat.parse(dateString)
+            val outputFormat = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault())
+            date?.let { outputFormat.format(it) } ?: dateString
+        } catch (e: Exception) {
+            try {
+                // fallback for different format
+                val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault())
+                inputFormat.timeZone = TimeZone.getTimeZone("UTC")
+                val date = inputFormat.parse(dateString)
+                val outputFormat = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault())
+                date?.let { outputFormat.format(it) } ?: dateString
+            } catch (e2: Exception) {
+                dateString
+            }
+        }
+    }
+
     private fun updateUI(data: FamilyDetail) {
         binding.familyName.text = data.name
         binding.tvFamilyName.text = data.name
-        binding.memberCreatedInfo.text = "${data.members.size} members . Created ${data.createdAt}"
+        
+        val formattedDate = formatDate(data.createdAt)
+        binding.memberCreatedInfo.text = "${data.members.size} members . Created $formattedDate"
 
         Glide.with(this).load(data.iconUrl).into(binding.ivFamilyIcon)
 
         binding.rvMembers.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvMembers.adapter = MemberAdapter(data.members, data.isMember)
+        binding.rvMembers.adapter = MemberAdapter(data.members, data.isMember, currentUserEmail)
+
+        if (data.members.isEmpty()) {
+            binding.rvMembers.visibility = View.GONE
+            binding.tvNoMembers.visibility = View.VISIBLE
+        } else {
+            binding.rvMembers.visibility = View.VISIBLE
+            binding.tvNoMembers.visibility = View.GONE
+        }
 
         if (data.isMember) {
             binding.notMemberLabel.visibility = View.GONE
@@ -106,22 +157,25 @@ class DetailFamilyFragment : Fragment() {
 
     private fun showJoinDialog() {
         val dialogBinding = DialogJoinFamilyBinding.inflate(layoutInflater)
+        dialogBinding.etFamilyCode.filters=arrayOf(android.text.InputFilter.AllCaps())
+        dialogBinding.etFamilyCode.doOnTextChanged { _, _, _, _ -> dialogBinding.tillFamilyCode.error=null }
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setView(dialogBinding.root)
             .create()
         dialogBinding.cancelDialogBtn.setOnClickListener { dialog.dismiss() }
         dialogBinding.joinBtn.setOnClickListener {
             val code = dialogBinding.etFamilyCode.text.toString()
-            if (code.length >= 6) {
-                processJoin(code, dialog)
+            dialogBinding.tillFamilyCode.error=null
+            if (code.length == 6) {
+                processJoin(code, dialog, dialogBinding)
             } else {
-                dialogBinding.tillFamilyCode.error = "Kode harus minimal 6 karakter"
+                dialogBinding.tillFamilyCode.error = "Code need to be exactly 6 characters"
             }
         }
         dialog.show()
     }
 
-    private fun processJoin(code: String, dialog: AlertDialog) {
+    private fun processJoin(code: String, dialog: AlertDialog, dialogBinding: DialogJoinFamilyBinding) {
         viewLifecycleOwner.lifecycleScope.launch {
             familyRepository.joinFamily(familyId = familyId, familyCode = code)
                 .onSuccess {
@@ -130,7 +184,7 @@ class DetailFamilyFragment : Fragment() {
                     Toast.makeText(requireContext(), "Successfuly join family", Toast.LENGTH_SHORT).show()
                 }
                 .onFailure {
-                    Toast.makeText(requireContext(), "Wrong family code", Toast.LENGTH_SHORT).show()
+                    dialogBinding.tillFamilyCode.error="Wrong family code"
                 }
         }
     }

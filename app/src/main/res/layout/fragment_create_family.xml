@@ -74,6 +74,7 @@
         app:counterEnabled="true"
         app:counterTextColor="@color/black"
         app:counterMaxLength="40"
+        app:hintEnabled="false"
         >
 
         <com.google.android.material.textfield.TextInputEditText
@@ -83,8 +84,9 @@
             android:padding="16dp"
             android:maxLines="1"
             android:labelFor="@id/etFamilyName"
-            android:hint="@string/family_name_hint"
+            android:hint="@string/family_name_label"
             android:textColor="@color/black"
+            android:maxLength="40"
             android:background="@drawable/family_name_input"
             app:counterMaxLength="40" />
     </com.google.android.material.textfield.TextInputLayout>
