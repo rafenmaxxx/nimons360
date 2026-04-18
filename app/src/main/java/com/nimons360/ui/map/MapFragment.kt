@@ -3,6 +3,7 @@ package com.nimons360.ui.map
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Bitmap.createBitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -47,7 +48,7 @@ import org.maplibre.android.plugins.annotation.SymbolOptions
 
 import com.nimons360.data.model.profile.ProfileData
 import com.nimons360.data.repository.ProfileRepository
-
+import com.nimons360.data.repository.FamilyRepository
 class MapFragment : Fragment() {
 
     private data class LiveMemberMarker(
@@ -92,6 +93,10 @@ class MapFragment : Fragment() {
     private lateinit var bottomNetworkValueText: TextView
     private var bottomInfoJob: Job? = null
 
+    // buat family
+    private lateinit var familyRepository: FamilyRepository
+    private val currentUserFamilyIds = mutableSetOf<Int>()
+    private val memberFamilyIdsCache = mutableMapOf<String, Set<Int>>() // key: email
     private fun bindBottomViews(root: View) {
         bottomUserNameText = root.findViewById(R.id.bottom_user_name)
         bottomUserEmailText = root.findViewById(R.id.bottom_user_email)
@@ -164,6 +169,38 @@ class MapFragment : Fragment() {
         }
     }
 
+    private suspend fun refreshCurrentUserFamilyIds() {
+        val myFamilies = familyRepository.getMyFamilies().getOrNull().orEmpty()
+        currentUserFamilyIds.clear()
+        currentUserFamilyIds.addAll(myFamilies.map { it.id }) // sesuaikan jika field bukan `id`
+    }
+
+    private suspend fun fetchFamilyIdsForUserByEmail(email: String): Set<Int> {
+        val myFamilies = familyRepository.getMyFamilies().getOrNull().orEmpty()
+        val result = mutableSetOf<Int>()
+
+        for (family in myFamilies) {
+            val detail = familyRepository.getFamilyDetail(family.id).getOrNull() ?: continue
+            val exists = detail.members.any { it.email.equals(email, ignoreCase = true) }
+            if (exists) result.add(family.id)
+        }
+        return result
+    }
+
+    private fun normalizeEmailKey(email: String): String {
+        return email.trim().lowercase()
+    }
+    private suspend fun shouldShowMemberByFamily(otherUserEmail: String): Boolean {
+        if (currentUserFamilyIds.isEmpty()) return false
+
+        val key = normalizeEmailKey(otherUserEmail)
+        val otherFamilyIds = memberFamilyIdsCache[key]
+            ?: fetchFamilyIdsForUserByEmail(otherUserEmail).also {
+                memberFamilyIdsCache[key] = it
+            }
+
+        return otherFamilyIds.any { it in currentUserFamilyIds }
+    }
     private fun hasLocationPermission(): Boolean {
         val fine = ContextCompat.checkSelfPermission(
             requireContext(),
@@ -225,14 +262,21 @@ class MapFragment : Fragment() {
 
                 override fun onMemberPresenceUpdated(event: WebSocketManager.Event.MemberUpdated) {
                     val p = event.data
-                    upsertMemberMarker(
-                        userId = p.userId,
-                        name = p.fullName ?: "Unknown",
-                        email = p.email ?: "-",
-                        lat = p.latitude,
-                        lng = p.longitude,
-                        rotation = p.rotation
-                    )
+
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val email = p.email ?: return@launch
+                        val canShow = shouldShowMemberByFamily(email)
+                        if (!canShow) return@launch
+
+                        upsertMemberMarker(
+                            userId = p.userId,
+                            name = p.fullName ?: "Unknown",
+                            email = p.email ?: "-",
+                            lat = p.latitude,
+                            lng = p.longitude,
+                            rotation = p.rotation
+                        )
+                    }
                 }
             }
         )
@@ -257,6 +301,13 @@ class MapFragment : Fragment() {
             }
         }
 
+    private fun registerMarkerInfo(symbol: Symbol, userId: String, name: String, email: String) {
+        symbolIdToUserId[symbol.id] = userId
+        memberInfoByUserId[userId] = MemberUiInfo(name = name, email = email)
+    }
+
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MapLibre.getInstance(requireContext())
@@ -277,6 +328,13 @@ class MapFragment : Fragment() {
         profileRepository = ProfileRepository(
             apiService = RetrofitClient.profileApiService(appContext)
         )
+        familyRepository = FamilyRepository(
+            apiService = RetrofitClient.familyApiService(appContext)
+        )
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            refreshCurrentUserFamilyIds()
+        }
 
         bindBottomViews(view)
         fetchProfileFromApi()
@@ -345,12 +403,13 @@ class MapFragment : Fragment() {
                     SymbolOptions()
                         .withLatLng(initialLocation)
                         .withIconImage("icon-current-user-arrow")
-                        .withIconSize(3.0f)
+                        .withIconSize(2.5f)
                         .withIconRotate(0.0f)
                         .withSymbolSortKey(100.0f)
                 )
 
-
+                // dummy mas rafi
+                style.addImage("icon-rafi", createStoreMarkerBitmap("Rafi"))
                 val symbolOptions = SymbolOptions()
                     .withLatLng(LatLng(-6.89148, 107.61065))
                     .withIconImage("icon-rafi")
@@ -358,11 +417,18 @@ class MapFragment : Fragment() {
                     .withSymbolSortKey(10.0f)
 
                 val symbol = symbolManager?.create(symbolOptions)
+                symbol?.let {
+                    registerMarkerInfo(
+                        symbol = it,
+                        userId = "dummy_rafi",
+                        name = "Rafi",
+                        email = "rafi@dummy.local"
+                    )
+                }
 
                 symbolManager?.addClickListener { clickedSymbol ->
                     val userId = symbolIdToUserId[clickedSymbol.id]
                     val info = userId?.let { memberInfoByUserId[it] }
-
 
                     if (info != null) {
                         showMemberDetail(info.name, info.email)
@@ -370,14 +436,6 @@ class MapFragment : Fragment() {
                     } else {
                         false
                     }
-                }
-
-                map.addOnMapClickListener {
-                    val userLocation = currentUserLastLocation
-                    if (userLocation != null) {
-                        map.animateCamera(CameraUpdateFactory.newLatLngZoom(userLocation, 17.0))
-                    }
-                    true
                 }
             }
         }
@@ -489,7 +547,7 @@ class MapFragment : Fragment() {
                     SymbolOptions()
                         .withLatLng(currentLatLng)
                         .withIconImage("icon-current-user-body")
-                        .withIconSize(1.0f)
+                        .withIconSize(1f)
                         .withSymbolSortKey(100.0f)
                 )
             } else {
@@ -502,7 +560,7 @@ class MapFragment : Fragment() {
                     SymbolOptions()
                         .withLatLng(currentLatLng)
                         .withIconImage("icon-current-user-arrow")
-                        .withIconSize(1.0f)
+                        .withIconSize(1f)
                         .withIconRotate(rotation.toFloat())
                         .withSymbolSortKey(101.0f)
                 )
@@ -538,8 +596,6 @@ class MapFragment : Fragment() {
         lng: Double,
         rotation: Double
     ) {
-
-
         val map = mapLibreMap ?: run {
             Log.w(TAG, "mapLibreMap is null")
             return
@@ -564,7 +620,7 @@ class MapFragment : Fragment() {
                         .withSymbolSortKey(10.0f)
                 )
                 memberMarkers[userId] = LiveMemberMarker(symbol, now)
-                symbolIdToUserId[symbol.id] = userId
+                registerMarkerInfo(symbol, userId, name, email)
             } else {
                 existing.symbol.latLng = LatLng(lat, lng)
                 existing.symbol.iconRotate = rotation.toFloat()
@@ -614,7 +670,7 @@ class MapFragment : Fragment() {
     }
 
     private fun createStoreMarkerBitmap(name: String): Bitmap {
-        val size = 100
+        val size = 120
         val bitmap = createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
@@ -663,7 +719,7 @@ class MapFragment : Fragment() {
             isAntiAlias = true
             style = Paint.Style.FILL
         }
-        canvas.drawCircle(centerX, centerY, size / 2.15f, outerPaint)
+        canvas.drawCircle(centerX, centerY, size / 2.5f, outerPaint)
 
         val bluePaint = Paint().apply {
             color = Color.parseColor("#1565C0")
@@ -672,21 +728,12 @@ class MapFragment : Fragment() {
         }
         canvas.drawCircle(centerX, centerY, size / 2.85f, bluePaint)
 
-        val personPaint = Paint().apply {
-            color = Color.WHITE
-            isAntiAlias = true
-            style = Paint.Style.FILL
-        }
+        val personBitmap = BitmapFactory.decodeResource(resources, R.drawable.icon)
+        val scaledBitmap = Bitmap.createScaledBitmap(personBitmap, 60, 60, true)
 
-        canvas.drawCircle(centerX, centerY - 14f, 14f, personPaint)
-
-        val bodyPath = Path().apply {
-            moveTo(centerX, centerY + 8f)
-            lineTo(centerX - 18f, centerY + 34f)
-            lineTo(centerX + 18f, centerY + 34f)
-            close()
-        }
-        canvas.drawPath(bodyPath, personPaint)
+        val bitmapLeft = centerX - scaledBitmap.width / 2f
+        val bitmapTop = centerY - scaledBitmap.height / 2f
+        canvas.drawBitmap(scaledBitmap, bitmapLeft, bitmapTop, null)
 
         return bitmap
     }
@@ -728,7 +775,7 @@ class MapFragment : Fragment() {
             color = Color.WHITE
             isAntiAlias = true
             style = Paint.Style.STROKE
-            strokeWidth = 4f
+            strokeWidth = 2f
             strokeJoin = Paint.Join.ROUND
             strokeCap = Paint.Cap.ROUND
         }
