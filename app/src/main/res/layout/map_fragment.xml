@@ -89,23 +89,31 @@
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
                     android:background="#F8F9FA"
-                    android:gravity="center"
+                    android:gravity="left"
                     android:orientation="vertical"
                     android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/bottom_battery_emoji"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🔋"
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/bottom_battery_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🔋 -"
+                        android:text="-"
                         android:textColor="@color/teks_hitam_agak_abu"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:textSize="12sp"/>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Battery"
-                        android:textSize="10sp"
+                        android:textSize="12sp"
                         android:textColor="@color/teks_hitam"/>
                 </LinearLayout>
 
@@ -116,16 +124,23 @@
                     android:layout_marginStart="3dp"
                     android:layout_marginEnd="3dp"
                     android:background="#F8F9FA"
-                    android:gravity="center"
+                    android:gravity="left"
                     android:orientation="vertical"
                     android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/bottom_location_emoji"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="📍"
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/bottom_location_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="-"
-                        android:textSize="11sp"
+                        android:textSize="12sp"
                         android:textColor="@color/teks_hitam_agak_abu"
                         android:textStyle="bold" />
 
@@ -133,7 +148,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Location"
-                        android:textSize="10sp"
+                        android:textSize="12sp"
                         android:textColor="@color/teks_hitam"/>
                 </LinearLayout>
 
@@ -143,23 +158,31 @@
                     android:layout_weight="1"
                     android:layout_marginStart="6dp"
                     android:background="#F8F9FA"
-                    android:gravity="center"
+                    android:gravity="left"
                     android:orientation="vertical"
                     android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/bottom_network_emoji"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🌐"
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/bottom_network_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🌐 -"
+                        android:text="-"
                         android:textColor="@color/teks_hitam_agak_abu"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:textSize="12sp"/>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Network"
-                        android:textSize="10sp"
+                        android:textSize="12sp"
                         android:textColor="@color/teks_hitam"/>
                 </LinearLayout>
             </LinearLayout>

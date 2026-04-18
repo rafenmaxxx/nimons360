@@ -49,6 +49,8 @@ import org.maplibre.android.plugins.annotation.SymbolOptions
 import com.nimons360.data.model.profile.ProfileData
 import com.nimons360.data.repository.ProfileRepository
 import com.nimons360.data.repository.FamilyRepository
+
+import kotlin.math.*
 class MapFragment : Fragment() {
 
     private data class LiveMemberMarker(
@@ -58,7 +60,10 @@ class MapFragment : Fragment() {
 
     private data class MemberUiInfo(
         val name: String,
-        val email: String
+        val email: String,
+        val battery: String,
+        val location: String,
+        val network: String
     )
 
     private lateinit var mapView: MapView
@@ -97,6 +102,57 @@ class MapFragment : Fragment() {
     private lateinit var familyRepository: FamilyRepository
     private val currentUserFamilyIds = mutableSetOf<Int>()
     private val memberFamilyIdsCache = mutableMapOf<String, Set<Int>>() // key: email
+
+    // buat tap distance
+    private val TAP_RADIUS = 25f
+
+    private fun distance(ax: Float, ay: Float, bx: Float, by: Float): Float {
+        // ax/ay = lat/lng titik A, bx/by = lat/lng titik B
+        val r = 6371000.0 // meter
+        val dLat = Math.toRadians((bx - ax).toDouble())
+        val dLng = Math.toRadians((by - ay).toDouble())
+        val lat1 = Math.toRadians(ax.toDouble())
+        val lat2 = Math.toRadians(bx.toDouble())
+
+        val h = sin(dLat / 2) * sin(dLat / 2) +
+                cos(lat1) * cos(lat2) *
+                sin(dLng / 2) * sin(dLng / 2)
+
+        return (2 * r * asin(sqrt(h))).toFloat()
+    }
+
+    private fun findNearestMemberAtTap(tap: LatLng, radius: Float): String? {
+        // radiusPx tetap nama lama, tapi sekarang diperlakukan sebagai radius meter
+        var nearestUserId: String? = null
+        var nearestDist = Float.MAX_VALUE
+
+        memberMarkers.forEach { (userId, live) ->
+            val markerLatLng = live.symbol.latLng
+            val d = distance(
+                tap.latitude.toFloat(),
+                tap.longitude.toFloat(),
+                markerLatLng.latitude.toFloat(),
+                markerLatLng.longitude.toFloat()
+            )
+            if (d <= radius && d < nearestDist) {
+                nearestDist = d
+                nearestUserId = userId
+            }
+        }
+        return nearestUserId
+    }
+
+    private fun openMemberDetailByUserId(userId: String): Boolean {
+        val info = memberInfoByUserId[userId] ?: return false
+        showMemberDetail(
+            name = info.name,
+            email = info.email,
+            battery = info.battery,
+            location = info.location,
+            network = info.network
+        )
+        return true
+    }
     private fun bindBottomViews(root: View) {
         bottomUserNameText = root.findViewById(R.id.bottom_user_name)
         bottomUserEmailText = root.findViewById(R.id.bottom_user_email)
@@ -114,7 +170,6 @@ class MapFragment : Fragment() {
         val initial = displayName.firstOrNull()?.uppercase() ?: "U"
         bottomAvatarInitialText.text = initial
 
-        // Optional: warna avatar konsisten dari nama
         val color = getColorForName(displayName)
         bottomAvatarInitialText.background?.mutate()?.setTint(color)
     }
@@ -149,20 +204,20 @@ class MapFragment : Fragment() {
                 val status = deviceStatusProvider.snapshot()
 
                 // Battery
-                bottomBatteryValueText.text = "🔋 ${status.batteryLevel}%"
+                bottomBatteryValueText.text = "${status.batteryLevel}%"
 
                 // Location
                 val loc = locationProvider.location.value
                 if (loc != null) {
                     bottomLocationValueText.text =
-                        String.format("📍 %.2f, %.2f", loc.latitude, loc.longitude)
+                        String.format("%.2f, %.2f", loc.latitude, loc.longitude)
                 } else {
                     bottomLocationValueText.text = "-"
                 }
 
                 // Network: wajib wifi/mobile
                 val network = normalizeInternetStatus(status.internetStatus)
-                bottomNetworkValueText.text = "🌐 $network"
+                bottomNetworkValueText.text = "$network"
 
                 delay(1000L)
             }
@@ -268,13 +323,18 @@ class MapFragment : Fragment() {
                         val canShow = shouldShowMemberByFamily(email)
                         if (!canShow) return@launch
 
+                        val batteryText = p.batteryLevel?.let { "$it%" } ?: "-"
+                        val networkText = p.internetStatus?.ifBlank { "-" } ?: "-"
+
                         upsertMemberMarker(
                             userId = p.userId,
                             name = p.fullName ?: "Unknown",
                             email = p.email ?: "-",
                             lat = p.latitude,
                             lng = p.longitude,
-                            rotation = p.rotation
+                            rotation = p.rotation,
+                            battery = batteryText,
+                            network = networkText
                         )
                     }
                 }
@@ -301,9 +361,22 @@ class MapFragment : Fragment() {
             }
         }
 
-    private fun registerMarkerInfo(symbol: Symbol, userId: String, name: String, email: String) {
+    private fun registerMarkerInfo(
+        symbol: Symbol,
+        userId: String,
+        name: String,
+        email: String,
+        battery: String,
+        location: String,
+        network: String) {
         symbolIdToUserId[symbol.id] = userId
-        memberInfoByUserId[userId] = MemberUiInfo(name = name, email = email)
+        memberInfoByUserId[userId] = MemberUiInfo(
+            name = name,
+            email = email,
+            battery = battery,
+            location = location,
+            network = network
+        )
     }
 
 
@@ -422,20 +495,24 @@ class MapFragment : Fragment() {
                         symbol = it,
                         userId = "dummy_rafi",
                         name = "Rafi",
-                        email = "rafi@dummy.local"
+                        email = "rafi@dummy.local",
+                        battery = "85%",
+                        location = "-6.89, 107.61",
+                        network = "wifi"
                     )
                 }
 
                 symbolManager?.addClickListener { clickedSymbol ->
-                    val userId = symbolIdToUserId[clickedSymbol.id]
-                    val info = userId?.let { memberInfoByUserId[it] }
+                    val userId = symbolIdToUserId[clickedSymbol.id] ?: return@addClickListener false
+                    openMemberDetailByUserId(userId)
+                }
 
-                    if (info != null) {
-                        showMemberDetail(info.name, info.email)
-                        true
-                    } else {
-                        false
+                map.addOnMapClickListener { tapLatLng ->
+                    val nearestUserId = findNearestMemberAtTap(tapLatLng, TAP_RADIUS)
+                    if (nearestUserId != null) {
+                        return@addOnMapClickListener openMemberDetailByUserId(nearestUserId)
                     }
+                    false
                 }
             }
         }
@@ -594,7 +671,9 @@ class MapFragment : Fragment() {
         email: String,
         lat: Double,
         lng: Double,
-        rotation: Double
+        rotation: Double,
+        battery: String = "-",
+        network: String = "-"
     ) {
         val map = mapLibreMap ?: run {
             Log.w(TAG, "mapLibreMap is null")
@@ -608,6 +687,7 @@ class MapFragment : Fragment() {
         map.getStyle { style ->
             val iconId = ensureMemberIcon(style, userId, name)
             val now = SystemClock.elapsedRealtime()
+            val location = String.format("%.2f, %.2f", lat, lng)
 
             val existing = memberMarkers[userId]
             if (existing == null) {
@@ -616,19 +696,23 @@ class MapFragment : Fragment() {
                         .withLatLng(LatLng(lat, lng))
                         .withIconImage(iconId)
                         .withIconSize(1.0f)
-                        .withIconRotate(rotation.toFloat())
                         .withSymbolSortKey(10.0f)
                 )
                 memberMarkers[userId] = LiveMemberMarker(symbol, now)
-                registerMarkerInfo(symbol, userId, name, email)
+                registerMarkerInfo(symbol, userId, name, email, battery, location, network)
             } else {
                 existing.symbol.latLng = LatLng(lat, lng)
-                existing.symbol.iconRotate = rotation.toFloat()
                 manager.update(existing.symbol)
                 existing.lastUpdateElapsedMs = now
             }
 
-            memberInfoByUserId[userId] = MemberUiInfo(name, email)
+            memberInfoByUserId[userId] = MemberUiInfo(
+                name = name,
+                email = email,
+                battery = battery,
+                location = location,
+                network = network
+            )
         }
     }
 
@@ -670,17 +754,23 @@ class MapFragment : Fragment() {
     }
 
     private fun createStoreMarkerBitmap(name: String): Bitmap {
-        val size = 120
-        val bitmap = createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvasSize = 1000
+        val circleDiameter = 120
+        val radius = circleDiameter / 2f
+
+        val bitmap = createBitmap(canvasSize, canvasSize, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
+
+        val cx = canvasSize / 2f
+        val cy = canvasSize / 2f
 
         val color = getColorForName(name)
 
-        val paint = Paint().apply {
+        val fillPaint = Paint().apply {
             this.color = color
             isAntiAlias = true
         }
-        canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
+        canvas.drawCircle(cx, cy, radius, fillPaint)
 
         val borderPaint = Paint().apply {
             this.color = Color.WHITE
@@ -688,7 +778,7 @@ class MapFragment : Fragment() {
             strokeWidth = 4f
             isAntiAlias = true
         }
-        canvas.drawCircle(size / 2f, size / 2f, (size / 2f) - 2, borderPaint)
+        canvas.drawCircle(cx, cy, radius - 2f, borderPaint)
 
         val textPaint = Paint().apply {
             this.color = Color.WHITE
@@ -699,9 +789,8 @@ class MapFragment : Fragment() {
         }
 
         val initial = name.take(1).uppercase()
-        val xPos = canvas.width / 2f
-        val yPos = (canvas.height / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
-        canvas.drawText(initial, xPos, yPos, textPaint)
+        val yPos = cy - ((textPaint.descent() + textPaint.ascent()) / 2f)
+        canvas.drawText(initial, cx, yPos, textPaint)
 
         return bitmap
     }
@@ -783,9 +872,20 @@ class MapFragment : Fragment() {
 
         return bitmap
     }
-
-    private fun showMemberDetail(name: String, email: String) {
-        val bottomSheet = MapMemberDetail.newInstance(name, email)
+    private fun showMemberDetail(
+        name: String,
+        email: String,
+        battery: String,
+        location: String,
+        network: String
+    ) {
+        val bottomSheet = MapMemberDetail.newInstance(
+            name = name,
+            email = email,
+            battery = battery,
+            location = location,
+            network = network
+        )
         bottomSheet.show(parentFragmentManager, "MemberDetail")
     }
 
