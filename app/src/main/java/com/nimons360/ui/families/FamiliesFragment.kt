@@ -32,6 +32,7 @@ class FamiliesFragment : Fragment() {
     private lateinit var profileRepository: ProfileRepository
 
     private var currentApiList = listOf<FamilyItem>()
+    private var pinnedIds = setOf<Int>()
     private var userId: String? = null
 
     companion object {
@@ -148,7 +149,8 @@ class FamiliesFragment : Fragment() {
         val uid = userId ?: return
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                database.familyDao().getAllPinned(uid).collectLatest {
+                database.familyDao().getAllPinned(uid).collectLatest { pinnedEntities ->
+                    pinnedIds = pinnedEntities.map { it.id }.toSet()
                     refreshList()
                 }
             } catch (e: Exception) {
@@ -158,47 +160,43 @@ class FamiliesFragment : Fragment() {
     }
 
     private fun refreshList() {
-        val uid = userId ?: return
-        viewLifecycleOwner.lifecycleScope.launch {
-            try {
-                val query = binding.etSearch.text.toString().trim()
-                val pinnedEntities = database.familyDao().getAllPinnedOnce(uid)
-                val pinnedIds = pinnedEntities.map { it.id }.toSet()
+        val query = binding.etSearch.text.toString().trim()
+        
+        // search/filter logic
+        val filteredList = if (query.isEmpty()) {
+            currentApiList
+        } else {
+            currentApiList.filter { it.name.contains(query, ignoreCase = true) }
+        }
 
-                // search
-                val filteredList = if (query.isEmpty()) {
-                    currentApiList
-                } else {
-                    currentApiList.filter { it.name.contains(query, ignoreCase = true) }
-                }
+        val pinnedData = filteredList.filter { item -> pinnedIds.contains(item.id) }
+        val unpinnedData = filteredList.filter { item -> !pinnedIds.contains(item.id) }
 
-                val pinnedData = filteredList.filter { item -> pinnedIds.contains(item.id) }
-                val unpinnedData = filteredList.filter { item -> !pinnedIds.contains(item.id) }
+        // Update adapters using submitList (ListAdapter)
+        pinnedAdapter.setPinnedIds(pinnedIds)
+        pinnedAdapter.submitList(pinnedData)
+        
+        allAdapter.setPinnedIds(pinnedIds)
+        allAdapter.submitList(unpinnedData)
 
-                pinnedAdapter.setData(pinnedData, pinnedIds)
-                allAdapter.setData(unpinnedData, pinnedIds)
+        // UI visibility
+        binding.pinnedLabel.visibility = if (pinnedData.isEmpty()) View.GONE else View.VISIBLE
+        binding.familiesLabel.visibility = if (unpinnedData.isEmpty()) View.GONE else View.VISIBLE
 
-                binding.pinnedLabel.visibility = if (pinnedData.isEmpty()) View.GONE else View.VISIBLE
-                binding.familiesLabel.visibility = if (unpinnedData.isEmpty()) View.GONE else View.VISIBLE
+        val isMineFilter = binding.chipMyFamilies.isChecked
+        val isEmpty = filteredList.isEmpty()
 
-                val isMineFilter=binding.chipMyFamilies.isChecked
-                val isEmpty=filteredList.isEmpty()
-
-                if (isEmpty){
-                    if (isMineFilter){
-                        binding.tcNoMyFamilies.visibility=View.VISIBLE
-                        binding.tvNoFamiliesAll.visibility=View.GONE
-                    } else {
-                        binding.tcNoMyFamilies.visibility=View.GONE
-                        binding.tvNoFamiliesAll.visibility=View.VISIBLE
-                    }
-                } else {
-                    binding.tcNoMyFamilies.visibility=View.GONE
-                    binding.tvNoFamiliesAll.visibility=View.GONE
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "refreshList Exception", e)
+        if (isEmpty) {
+            if (isMineFilter) {
+                binding.tcNoMyFamilies.visibility = View.VISIBLE
+                binding.tvNoFamiliesAll.visibility = View.GONE
+            } else {
+                binding.tcNoMyFamilies.visibility = View.GONE
+                binding.tvNoFamiliesAll.visibility = View.VISIBLE
             }
+        } else {
+            binding.tcNoMyFamilies.visibility = View.GONE
+            binding.tvNoFamiliesAll.visibility = View.GONE
         }
     }
 
@@ -207,9 +205,10 @@ class FamiliesFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val dao = database.familyDao()
+                val isPinned = pinnedIds.contains(family.id)
                 val entity = PinnedFamilyEntity(family.id, uid, family.name, family.iconUrl)
 
-                if (dao.isPinned(family.id, uid)) {
+                if (isPinned) {
                     dao.unpinFamily(entity)
                 } else {
                     dao.pinFamily(entity)
