@@ -53,7 +53,6 @@
                 android:layout_gravity="center"
                 android:background="@drawable/home_avatar_bg"
                 android:gravity="center"
-                android:text="@string/home_avatar_initial"
                 android:textColor="@color/putih_terang"
                 android:textSize="52sp"
                 android:textStyle="bold" />
