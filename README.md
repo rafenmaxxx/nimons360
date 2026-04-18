@@ -83,9 +83,9 @@ Berikut adalah daftar library yang digunakan dalam proyek ini:
 ## Kelompok
 | NIM      | Nama                           | Tugas                                                | Waktu Pengerjaan |
 |----------|--------------------------------|------------------------------------------------------|------------------|
-| 13523026 | Bertha Soliany Frandi          | Families                                             | 5 hari           |
-| 13523031 | Rafen Max Alesssandro          | Map                                                  | 3 hari           |
-| 13523054 | Aloisius Adrian Stevan Gunawan | Auth, Header, Navbar, Home, Profile, Network Sensing | -                |
+| 13523026 | Bertha Soliany Frandi          | Families                                             | 6 hari           |
+| 13523031 | Rafen Max Alesssandro          | Map                                                  | 5 hari           |
+| 13523054 | Aloisius Adrian Stevan Gunawan | Auth, Header, Navbar, Home, Profile, Network Sensing | 9 hari           |
 
 ## Antarmuka Aplikasi
 Berikut adalah tangkapan layar dari aplikasi Nimons360:
