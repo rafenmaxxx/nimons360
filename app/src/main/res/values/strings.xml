@@ -110,4 +110,7 @@
     <string name="profile_name_updated">Display name updated</string>
     <string name="profile_load_failed">Failed to load profile data</string>
     <string name="profile_update_failed">Failed to update profile name</string>
+    <string name="disconnected_title">Disconnected</string>
+    <string name="disconnected_message">Please check your internet connection!</string>
+    <string name="disconnected_icon">Disconnected icon</string>
 </resources>
