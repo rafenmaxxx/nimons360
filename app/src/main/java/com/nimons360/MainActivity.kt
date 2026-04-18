@@ -10,6 +10,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import com.nimons360.data.local.security.EncryptedTokenStore
 import com.nimons360.ui.auth.LoginActivity
+import com.nimons360.ui.families.CreateFamilyFragment
+import com.nimons360.ui.families.DetailFamilyFragment
 import com.nimons360.ui.families.FamiliesFragment
 import com.nimons360.ui.home.HomeFragment
 import com.nimons360.ui.map.MapFragment
@@ -134,10 +136,9 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
 
     private fun syncBottomNavWithCurrentScreen() {
         val current = supportFragmentManager.findFragmentById(R.id.main_fragment_container)
-        val isProfileOpen = current is ProfileFragment
-        setBottomNavVisible(visible = !isProfileOpen)
+        setBottomNavVisible(visible = shouldShowBottomNav(current))
 
-        if (!isProfileOpen) {
+        if (shouldShowBottomNav(current)) {
             when (current) {
                 is FamiliesFragment -> setSelectedTab(Tab.FAMILIES)
                 is MapFragment -> setSelectedTab(Tab.MAP)
@@ -145,7 +146,13 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
             }
         }
 
-        Log.d(TAG, "syncBottomNavWithCurrentScreen: isProfileOpen=$isProfileOpen")
+        Log.d(TAG, "syncBottomNavWithCurrentScreen: current=${current?.javaClass?.simpleName}")
+    }
+
+    private fun shouldShowBottomNav(current: Fragment?): Boolean {
+        return current !is ProfileFragment &&
+            current !is CreateFamilyFragment &&
+            current !is DetailFamilyFragment
     }
 
     private fun setSelectedTab(tab: Tab) {
