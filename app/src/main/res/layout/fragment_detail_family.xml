@@ -142,6 +142,7 @@
                     android:layout_centerInParent="true"
                     android:background="@drawable/bg_clipboard"
                     android:contentDescription="@string/clipboard_label"
+                    app:tint="@color/white"
                     app:srcCompat="?attr/actionModeCopyDrawable" />
             </RelativeLayout>
         </androidx.cardview.widget.CardView>
