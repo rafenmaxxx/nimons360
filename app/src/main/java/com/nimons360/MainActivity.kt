@@ -6,8 +6,10 @@ import android.util.Log
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.nimons360.data.local.security.EncryptedTokenStore
 import com.nimons360.ui.auth.LoginActivity
 import com.nimons360.ui.families.CreateFamilyFragment
@@ -16,6 +18,9 @@ import com.nimons360.ui.families.FamiliesFragment
 import com.nimons360.ui.home.HomeFragment
 import com.nimons360.ui.map.MapFragment
 import com.nimons360.ui.profile.ProfileFragment
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : AppCompatActivity(), HomeFragment.Host {
 
@@ -26,9 +31,22 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
     private lateinit var navFamiliesLabelView: TextView
     private lateinit var navMapIconView: TextView
     private lateinit var navMapLabelView: TextView
+    private lateinit var mainAddButton: FloatingActionButton
+
+
+
+    private fun hideSystemUI() {
+//    nav&status
+        val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
+        windowInsetsController.hide(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.navigationBars())
+        windowInsetsController.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        hideSystemUI()
         Log.d(TAG, "onCreate: started")
 
         val hasToken = runCatching {
@@ -67,6 +85,12 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         navFamiliesLabelView = findViewById(R.id.nav_families_label_view)
         navMapIconView = findViewById(R.id.nav_map_icon_view)
         navMapLabelView = findViewById(R.id.nav_map_label_view)
+        mainAddButton = findViewById(R.id.main_add_button)
+
+        mainAddButton.setOnClickListener {
+            replaceFragment(CreateFamilyFragment(), addToBackStack = true)
+            syncBottomNavWithCurrentScreen()
+        }
 
         findViewById<View>(R.id.nav_home).setOnClickListener {
             Log.d(TAG, "nav_home clicked")
@@ -87,6 +111,7 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
     private fun showHome() {
         replaceFragment(HomeFragment(), addToBackStack = false)
         setBottomNavVisible(visible = true)
+        setMainAddButtonVisible(visible = true)
         setSelectedTab(Tab.HOME)
         Log.d(TAG, "showHome: fragment loaded")
     }
@@ -100,6 +125,7 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
         replaceFragment(fragment, addToBackStack = false)
         setBottomNavVisible(visible = true)
+        setMainAddButtonVisible(visible = fragment is HomeFragment || fragment is FamiliesFragment)
 
         when (fragment) {
             is FamiliesFragment -> setSelectedTab(Tab.FAMILIES)
@@ -115,6 +141,7 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
 
         replaceFragment(ProfileFragment(), addToBackStack = true, backStackTag = PROFILE_BACK_STACK)
         setBottomNavVisible(visible = false)
+        setMainAddButtonVisible(visible = false)
         Log.d(TAG, "showProfile: fragment loaded")
     }
 
@@ -134,9 +161,15 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         showProfile()
     }
 
+    override fun onHomeFamilySelected(familyId: Int) {
+        replaceFragment(DetailFamilyFragment.newInstance(familyId), addToBackStack = true)
+        syncBottomNavWithCurrentScreen()
+    }
+
     private fun syncBottomNavWithCurrentScreen() {
         val current = supportFragmentManager.findFragmentById(R.id.main_fragment_container)
         setBottomNavVisible(visible = shouldShowBottomNav(current))
+        setMainAddButtonVisible(visible = shouldShowMainAddButton(current))
 
         if (shouldShowBottomNav(current)) {
             when (current) {
@@ -153,6 +186,10 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         return current !is ProfileFragment &&
             current !is CreateFamilyFragment &&
             current !is DetailFamilyFragment
+    }
+
+    private fun shouldShowMainAddButton(current: Fragment?): Boolean {
+        return current is HomeFragment || current is FamiliesFragment
     }
 
     private fun setSelectedTab(tab: Tab) {
@@ -184,6 +221,12 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
             bottomNavContainer.getChildAt(index).isEnabled = visible
             bottomNavContainer.getChildAt(index).isClickable = visible
         }
+    }
+
+    private fun setMainAddButtonVisible(visible: Boolean) {
+        mainAddButton.visibility = if (visible) View.VISIBLE else View.GONE
+        mainAddButton.isEnabled = visible
+        mainAddButton.isClickable = visible
     }
 
     companion object {
