@@ -44,6 +44,7 @@ import org.maplibre.android.plugins.annotation.SymbolOptions
 import com.nimons360.data.model.profile.ProfileData
 import com.nimons360.data.repository.ProfileRepository
 import com.nimons360.data.repository.FamilyRepository
+import com.nimons360.ui.home.HomeFragment
 
 import kotlin.math.*
 class MapFragment : Fragment() {
@@ -167,7 +168,7 @@ class MapFragment : Fragment() {
         val initial = displayName.firstOrNull()?.uppercase() ?: "U"
         bottomAvatarInitialText.text = initial
 
-        val color = getColorForName(displayName)
+        val color = ContextCompat.getColor(requireContext(), R.color.biru_gelap)
         bottomAvatarInitialText.background?.mutate()?.setTint(color)
     }
     private fun fetchProfileFromApi() {
@@ -314,6 +315,10 @@ class MapFragment : Fragment() {
 
         bindBottomViews(view)
         fetchProfileFromApi()
+
+        bottomAvatarInitialText.setOnClickListener {
+            (activity as? HomeFragment.Host)?.onHomeProfileIconClicked()
+        }
 
         val timeProvider = TimeProvider()
         val deviceStatusProvider = DeviceStatusProvider(requireContext())

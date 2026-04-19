@@ -67,6 +67,8 @@
             android:paddingHorizontal="12dp"
             android:paddingVertical="4dp"
             android:background="@color/yellow_300"
+            android:textColor="@color/black"
+            android:textSize="12sp"
             android:visibility="gone"
             tools:visibility="visible"
             android:text="@string/label_you" />

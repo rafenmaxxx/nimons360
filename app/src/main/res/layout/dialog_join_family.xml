@@ -36,6 +36,7 @@
         android:gravity="center"
         android:textSize="14sp"
         android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="10dp"
         android:text="@string/join_dialog_info" />
 
     <com.google.android.material.textfield.TextInputLayout
@@ -55,12 +56,14 @@
             android:id="@+id/etFamilyCode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textCapCharacters"
+            android:inputType="textCapCharacters|textPersonName"
             android:maxLength="6"
             android:textSize="20sp"
             android:maxLines="1"
             android:textStyle="bold"
-            android:letterSpacing="0.2"/>
+            android:textColorHint="@color/black"
+            android:textColor="@color/black"
+            android:letterSpacing="0.1"/>
 
     </com.google.android.material.textfield.TextInputLayout>
 

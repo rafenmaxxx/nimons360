@@ -5,6 +5,7 @@
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
+    android:background="@color/putih_gelap"
     android:padding="16dp">
 
     <LinearLayout
@@ -72,6 +73,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
         app:counterEnabled="true"
+        app:errorEnabled="true"
         app:counterTextColor="@color/black"
         app:counterMaxLength="40"
         app:hintEnabled="false"
@@ -86,6 +88,8 @@
             android:labelFor="@id/etFamilyName"
             android:hint="@string/family_name_label"
             android:textColor="@color/black"
+            android:inputType="textPersonName"
+            android:textColorHint="@color/grey"
             android:maxLength="40"
             android:background="@drawable/family_name_input"
             app:counterMaxLength="40" />

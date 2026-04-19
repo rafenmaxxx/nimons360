@@ -1,4 +1,4 @@
-# K01/G16 - Nimons360 - IF3210 Tubes 1 Android
+# K01 / G16 - Nimons360 - IF3210 Tubes 1 Android
 
 ## Daftar Isi
 1. [Mengenai Nimons360](#mengenai-nimons360)
@@ -27,7 +27,9 @@ Nimons360 adalah aplikasi mobile yang berguna untuk melacak keberadaan anggota k
 | Detail Family          | Menampilkan detail suatu family beserta anggota family. Mempunyai tombol untuk bergabung dengan family dan keluar dari family |
 | Join Family            | Pengguna dapat bergabung dengan family yang ada di aplikasi dengan memasukkan kode family tersebut                            |
 | Leave Family           | Pengguna dapat keluar dari family yang dirinya tergabung                                                                      |
-| Search & Filter Family | Pengguna dapat melakukan pencarian pada nama family dan melakukan filter untuk "my families"                                   |
+| Search & Filter Family | Pengguna dapat melakukan pencarian pada nama family dan melakukan filter untuk "my families"                                  |
+| Internet Status        | Menampilkan status internet pengguna lain pada halaman map                                                                    |
+
 
 ## Library
 Berikut adalah daftar library yang digunakan dalam proyek ini:
@@ -89,15 +91,54 @@ Berikut adalah daftar library yang digunakan dalam proyek ini:
 
 ## Antarmuka Aplikasi
 Berikut adalah tangkapan layar dari aplikasi Nimons360:
+
 ### Login
+<img src="screenshot/sign_in.jpg" alt="Login Screen" width="200" />
+
 ### Profile
+<p align="left">
+    <img src="screenshot/profile.jpg" alt="Profile Screen" width="200" />
+    <img src="screenshot/profile_edit.jpg" alt="Edit Profile Screen" width="200" />
+    <img src="screenshot/sign_out.jpg" alt="Sign Out Screen" width="200" />
+</p>
+
 ### Home
+<img src="screenshot/home.jpg" alt="Home Screen" width="200" />
+
 ### Map
+<img src="screenshot/map.jpg" alt="Map Screen" width="200" />
+
 ### Map - User Info
+<img src="screenshot/map_user_detail.jpg" alt="Map User Info Screen" width="200" />
+
 ### Families
+<p align="left">
+    <img src="screenshot/family.jpg" alt="Families Screen" width="200" />
+    <img src="screenshot/family_pinned.jpg" alt="Pinned Families Screen" width="200" />
+    <img src="screenshot/family_filter.jpg" alt="Family Filter Screen" width="200" />
+</p>
+
+### Detail Family
+<img src="screenshot/family_info.jpg" alt="Family Info Screen" width="200" />
+
+### Search Family
+<img src="screenshot/family_search.jpg" alt="Family Search Screen" width="200" />
+
 ### Create Families
-### Detail Family (user is a member)
+<img src="screenshot/family_create.jpg" alt="Create Family Screen" width="200" />
+
 ### Join Family
-### Detail Family (user is not a member)
+<p align="left">
+    <img src="screenshot/family_join.jpg" alt="Join Family Screen" width="200" />
+    <img src="screenshot/family_join_successful.jpg" alt="Success Join Family Screen" width="200" />
+</p>
+
 ### Leave Family
+<img src="screenshot/family_leave.jpg" alt="Leave Family Screen" width="200" />
+
 ### Network Sensing
+<img src="screenshot/disconnected.jpg" alt="Network Sensing Screen" width="200" />
+
+### Misc
+Location permission not allowed:
+<img src="screenshot/connection_not_allowed.jpg" alt="Connection Error Screen" width="200" />

@@ -74,6 +74,10 @@ class DetailFamilyFragment : Fragment() {
 
     private fun fetchProfileAndData() {
         viewLifecycleOwner.lifecycleScope.launch {
+            // Show loading, hide content
+            binding.progressBar.visibility = View.VISIBLE
+            binding.detailContent.visibility = View.GONE
+            
             profileRepository.getProfile().onSuccess { profile ->
                 currentUserEmail = profile.email
             }
@@ -85,10 +89,16 @@ class DetailFamilyFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             familyRepository.getFamilyDetail(familyId)
                 .onSuccess { data ->
+                    // Hide loading, show content
+                    binding.progressBar.visibility = View.GONE
+                    binding.detailContent.visibility = View.VISIBLE
+                    
                     currentFamilyName = data.name
                     updateUI(data)
                 }
                 .onFailure { error ->
+                    binding.progressBar.visibility = View.GONE
+                    binding.detailContent.visibility = View.VISIBLE
                     Toast.makeText(requireContext(), "Failed to fetch data", Toast.LENGTH_SHORT).show()
                     error.printStackTrace()
                 }
@@ -177,6 +187,9 @@ class DetailFamilyFragment : Fragment() {
 
     private fun processJoin(code: String, dialog: AlertDialog, dialogBinding: DialogJoinFamilyBinding) {
         viewLifecycleOwner.lifecycleScope.launch {
+            binding.progressBar.visibility = View.VISIBLE
+            binding.detailContent.visibility = View.GONE
+            
             familyRepository.joinFamily(familyId = familyId, familyCode = code)
                 .onSuccess {
                     dialog.dismiss()
@@ -184,6 +197,8 @@ class DetailFamilyFragment : Fragment() {
                     Toast.makeText(requireContext(), "Successfuly join family", Toast.LENGTH_SHORT).show()
                 }
                 .onFailure {
+                    binding.progressBar.visibility = View.GONE
+                    binding.detailContent.visibility = View.VISIBLE
                     dialogBinding.tillFamilyCode.error="Wrong family code"
                 }
         }
@@ -202,6 +217,9 @@ class DetailFamilyFragment : Fragment() {
 
     private fun processLeave(dialog: AlertDialog) {
         viewLifecycleOwner.lifecycleScope.launch {
+            binding.progressBar.visibility = View.VISIBLE
+            binding.detailContent.visibility = View.GONE
+            
             familyRepository.leaveFamily(familyId)
                 .onSuccess {
                     dialog.dismiss()
@@ -209,6 +227,8 @@ class DetailFamilyFragment : Fragment() {
                     Toast.makeText(requireContext(), "Successfuly leave family", Toast.LENGTH_SHORT).show()
                 }
                 .onFailure {
+                    binding.progressBar.visibility = View.GONE
+                    binding.detailContent.visibility = View.VISIBLE
                     Toast.makeText(requireContext(), "There's an error", Toast.LENGTH_SHORT).show()
                 }
         }

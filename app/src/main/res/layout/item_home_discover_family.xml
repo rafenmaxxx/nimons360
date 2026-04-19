@@ -25,7 +25,7 @@
             android:id="@+id/discover_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginHorizontal="12dp"
             android:layout_weight="1"
             android:textColor="@color/teks_hitam"
             android:textSize="14sp"
@@ -40,7 +40,7 @@
 
         <Button
             android:id="@+id/discover_join"
-            android:layout_width="62dp"
+            android:layout_width="wrap_content"
             android:layout_height="36dp"
             android:background="@drawable/home_join_button_bg"
             android:backgroundTint="@null"
