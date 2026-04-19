@@ -140,4 +140,5 @@ Berikut adalah tangkapan layar dari aplikasi Nimons360:
 <img src="screenshot/disconnected.jpg" alt="Network Sensing Screen" width="200" />
 
 ### Misc
+Location permission not allowed:
 <img src="screenshot/connection_not_allowed.jpg" alt="Connection Error Screen" width="200" />
