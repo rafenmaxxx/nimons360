@@ -2,6 +2,7 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:background="@color/putih_gelap"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -16,21 +17,43 @@
             android:orientation="vertical"
             android:paddingBottom="80dp">
 
-            <TextView
-                android:id="@+id/tvTitle"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingVertical="19dp"
-                android:text="@string/families_title"
-                android:textColor="@color/black"
-                android:background="@color/white"
-                android:paddingHorizontal="16dp"
-                android:textSize="22sp" />
+                android:layout_height="72dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:background="@color/putih_terang"
+                android:paddingHorizontal="20dp"
+                >
+
+
+                <TextView
+                    android:id="@+id/tvTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/families_title"
+                    android:textColor="@color/teks_hitam"
+                    android:textSize="22sp"
+                    />
+
+                <TextView
+                    android:id="@+id/home_profile_icon"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/home_avatar_bg"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:textColor="@color/putih_terang"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/black"
-                android:layout_marginBottom="16dp"/>
+                android:background="@color/teks_abu_abu"
+                android:layout_marginBottom="19dp"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -38,7 +61,7 @@
                 android:background="@drawable/bg_search_family"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="16dp"
+                android:layout_marginHorizontal="16dp"
                 android:padding="4dp">
 
                 <ImageView
@@ -59,7 +82,8 @@
                     android:hint="@string/search_family"
                     android:inputType="text"
                     android:minHeight="48dp"
-                    android:textColor="@color/grey"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/grey"
                     android:textSize="16sp" />
             </LinearLayout>
 
