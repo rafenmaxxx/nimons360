@@ -92,7 +92,8 @@ Berikut adalah daftar library yang digunakan dalam proyek ini:
 ## Antarmuka Aplikasi
 Berikut adalah tangkapan layar dari aplikasi Nimons360:
 ### Login
-![Login Screen](screenshot/sign_in.jpg)
+<img src="screenshot/sign_in.jpg" alt="Login Screen" width="320" />
+
 ### Profile
 ### Home
 ### Map
