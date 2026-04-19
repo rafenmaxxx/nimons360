@@ -56,7 +56,7 @@
             android:id="@+id/etFamilyCode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textCapCharacters"
+            android:inputType="textCapCharacters|textPersonName"
             android:maxLength="6"
             android:textSize="20sp"
             android:maxLines="1"
