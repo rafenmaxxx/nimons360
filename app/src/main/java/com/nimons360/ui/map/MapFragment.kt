@@ -168,7 +168,7 @@ class MapFragment : Fragment() {
         val initial = displayName.firstOrNull()?.uppercase() ?: "U"
         bottomAvatarInitialText.text = initial
 
-        val color = getColorForName(displayName)
+        val color = ContextCompat.getColor(requireContext(), R.color.biru_gelap)
         bottomAvatarInitialText.background?.mutate()?.setTint(color)
     }
     private fun fetchProfileFromApi() {

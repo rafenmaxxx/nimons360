@@ -40,6 +40,10 @@ class FamiliesFragment : Fragment() {
         private const val TAG = "FamiliesFragment"
     }
 
+    private fun showLoading(show: Boolean) {
+        binding.progressLoading.visibility = if (show) View.VISIBLE else View.GONE
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -74,15 +78,18 @@ class FamiliesFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             profileRepository.getProfile().onSuccess { profile ->
                 userId = profile.id.toString()
-                
-                val initial = profile.fullName.take(1).uppercase()
-                binding.homeProfileIcon.text = initial
-
+                binding.homeProfileIcon.text = profile.fullName.take(1).uppercase()
                 observePinnedFamilies()
-                fetchFamilies(onlyMine = false)
             }.onFailure {
                 Log.e(TAG, "Failed to fetch profile", it)
+            }
+
+            // tetap load families walau profile gagal
+            showLoading(true)
+            try {
                 fetchFamilies(onlyMine = false)
+            } finally {
+                showLoading(false)
             }
         }
     }
@@ -107,11 +114,11 @@ class FamiliesFragment : Fragment() {
     private fun setupFilters() {
         binding.chipAll.setOnClickListener {
             updateChipStyles(isAllSelected = true)
-            fetchFamilies(onlyMine = false)
+            fetchFamiliesWithLoading(onlyMine = false)
         }
         binding.chipMyFamilies.setOnClickListener {
             updateChipStyles(isAllSelected = false)
-            fetchFamilies(onlyMine = true)
+            fetchFamiliesWithLoading(onlyMine = true)
         }
         updateChipStyles(isAllSelected = true)
     }
@@ -136,19 +143,28 @@ class FamiliesFragment : Fragment() {
         }
     }
 
-    private fun fetchFamilies(onlyMine: Boolean) {
-        viewLifecycleOwner.lifecycleScope.launch {
+    private suspend fun fetchFamilies(onlyMine: Boolean) {
+        val response = if (onlyMine) {
+            familyRepository.getMyFamilies()
+        } else {
+            familyRepository.getAllFamilies()
+        }
 
-            val response = if (onlyMine) {
-                familyRepository.getMyFamilies()
-            } else {
-                familyRepository.getAllFamilies()
-            }
-            response.onSuccess { families ->
-                currentApiList = families
-                refreshList()
-            }.onFailure { error ->
-                Log.e(TAG, "fetchFamilies failed", error)
+        response.onSuccess { families ->
+            currentApiList = families
+            refreshList()
+        }.onFailure { error ->
+            Log.e(TAG, "fetchFamilies failed", error)
+        }
+    }
+
+    private fun fetchFamiliesWithLoading(onlyMine: Boolean) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            showLoading(true)
+            try {
+                fetchFamilies(onlyMine)
+            } finally {
+                showLoading(false)
             }
         }
     }
