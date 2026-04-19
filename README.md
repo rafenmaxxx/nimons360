@@ -1,4 +1,4 @@
-# K01/G16 - Nimons360 - IF3210 Tubes 1 Android
+# K01 / G16 - Nimons360 - IF3210 Tubes 1 Android
 
 ## Daftar Isi
 1. [Mengenai Nimons360](#mengenai-nimons360)
@@ -92,6 +92,7 @@ Berikut adalah daftar library yang digunakan dalam proyek ini:
 ## Antarmuka Aplikasi
 Berikut adalah tangkapan layar dari aplikasi Nimons360:
 ### Login
+![Login Screen](screenshot/sign_in.jpg)
 ### Profile
 ### Home
 ### Map
