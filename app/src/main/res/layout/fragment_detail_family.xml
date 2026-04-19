@@ -30,6 +30,7 @@
                     android:id="@+id/backBtn"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
+                    app:tint="@color/grey"
                     app:srcCompat="?attr/homeAsUpIndicator"
                     android:background="?android:attr/selectableItemBackground"
                     android:contentDescription="@string/back_btn"/>

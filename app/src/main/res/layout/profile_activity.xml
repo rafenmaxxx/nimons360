@@ -19,6 +19,7 @@
             android:id="@+id/profile_back_button"
             android:layout_width="48dp"
             android:layout_height="48dp"
+            app:tint="@color/grey"
             android:background="?android:attr/selectableItemBackground"
             android:contentDescription="@string/profile_back"
             app:srcCompat="?attr/homeAsUpIndicator" />
