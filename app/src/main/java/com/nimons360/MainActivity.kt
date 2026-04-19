@@ -45,6 +45,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import android.Manifest
 import android.content.pm.PackageManager
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 
@@ -78,7 +79,7 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
             if (fine || coarse) {
                 startRealtimeTracking()
             } else {
-                // Handle denied permission
+                Toast.makeText(this, "Location permission is required for real-time tracking", Toast.LENGTH_LONG).show()
             }
         }
 
