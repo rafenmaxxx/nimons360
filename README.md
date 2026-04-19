@@ -47,7 +47,6 @@ Berikut adalah daftar library yang digunakan dalam proyek ini:
 - RecyclerView
 - MapLibre GL
 - MapLibre Annotation
-- Osmdroid
 - Google Play Services Location
 - ViewBinding
 - Kotlin Annonation Processing Tool
@@ -140,5 +139,6 @@ Berikut adalah tangkapan layar dari aplikasi Nimons360:
 <img src="screenshot/disconnected.jpg" alt="Network Sensing Screen" width="200" />
 
 ### Misc
-Location permission not allowed:
+Location permission not allowed:  
+
 <img src="screenshot/connection_not_allowed.jpg" alt="Connection Error Screen" width="200" />
