@@ -91,17 +91,43 @@ Berikut adalah daftar library yang digunakan dalam proyek ini:
 
 ## Antarmuka Aplikasi
 Berikut adalah tangkapan layar dari aplikasi Nimons360:
+
 ### Login
 <img src="screenshot/sign_in.jpg" alt="Login Screen" width="320" />
 
 ### Profile
+<p align="left">
+    <img src="screenshot/profile.jpg" alt="Profile Screen" width="320" />
+    <img src="screenshot/profile_edit.jpg" alt="Edit Profile Screen" width="320" />
+    <img src="screenshot/sign_out.jpg" alt="Sign Out Screen" width="320" />
+</p>
+
 ### Home
+<img src="screenshot/home.jpg" alt="Home Screen" width="320" />
+
 ### Map
+<img src="screenshot/map.jpg" alt="Map Screen" width="320" />
+
 ### Map - User Info
+<img src="screenshot/map_user_detail.jpg" alt="Map User Info Screen" width="320" />
+
 ### Families
+<p align="left">
+    <img src="screenshot/family.jpg" alt="Families Screen" width="320" />
+    <img src="screenshot/family_pinned.jpg" alt="Pinned Families Screen" width="320" />
+</p>
+
 ### Create Families
-### Detail Family (user is a member)
+<img src="screenshot/family_create.jpg" alt="Create Family Screen" width="320" />
+
+### Detail Family
+<img src="screenshot/family_info.jpg" alt="Family Info Screen" width="320" />
+
 ### Join Family
-### Detail Family (user is not a member)
+<img src="screenshot/family_join.jpg" alt="Join Family Screen" width="320" />
+
 ### Leave Family
+<img src="screenshot/family_leave.jpg" alt="Leave Family Screen" width="320" />
+
 ### Network Sensing
+<img src="screenshot/disconnected.jpg" alt="Network Sensing Screen" width="320" />
