@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -59,6 +60,7 @@ class CreateFamilyFragment : Fragment() {
         binding.btnCreate.setOnClickListener {
             val name = binding.etFamilyName.editText?.text.toString()
             if (name.isEmpty()) {
+                binding.etFamilyName.error = "Family name cannot be empty"
                 Toast.makeText(requireContext(), "Family name cannot be empty", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
@@ -72,6 +74,8 @@ class CreateFamilyFragment : Fragment() {
             }
             createFamilyBe(name, selectedUrl!!)
         }
+
+        binding.etFamilyName.editText?.doOnTextChanged { _, _, _, _ -> binding.etFamilyName.error=null }
     }
 
     private fun setupRecyclerView() {
