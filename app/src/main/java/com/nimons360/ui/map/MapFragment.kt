@@ -18,20 +18,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import android.widget.TextView
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.toColorInt
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.nimons360.R
+import com.nimons360.MainActivity
 import com.nimons360.data.provider.DeviceStatusProvider
-import com.nimons360.data.provider.LocationProvider
-import com.nimons360.data.provider.OrientationProvider
-import com.nimons360.data.provider.PresencePublisher
-import com.nimons360.data.provider.PresenceSnapshotProvider
 import com.nimons360.data.provider.TimeProvider
 import com.nimons360.data.remote.RetrofitClient
-import com.nimons360.data.remote.WebSocketManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -69,13 +64,11 @@ class MapFragment : Fragment() {
     private lateinit var mapView: MapView
     private var mapLibreMap: MapLibreMap? = null
     private var symbolManager: SymbolManager? = null
-    private lateinit var presencePublisher: PresencePublisher
 
     private val memberMarkers = mutableMapOf<String, LiveMemberMarker>()
     private val memberInfoByUserId = mutableMapOf<String, MemberUiInfo>()
     private val symbolIdToUserId = mutableMapOf<Long, String>()
     private var pruneJob: Job? = null
-    private var isPresenceStarted = false
 
     private var currentUserSymbol: Symbol? = null
     private var currentUserHeadingSymbol: Symbol? = null
@@ -84,9 +77,6 @@ class MapFragment : Fragment() {
 
     private var currentUserLocationJob: Job? = null
     private var currentUserOrientationJob: Job? = null
-
-    private lateinit var locationProvider: LocationProvider
-    private lateinit var orientationProvider: OrientationProvider
 
     private lateinit var profileRepository: ProfileRepository
     private lateinit var bottomUserNameText: TextView
@@ -102,6 +92,13 @@ class MapFragment : Fragment() {
     private lateinit var familyRepository: FamilyRepository
     private val currentUserFamilyIds = mutableSetOf<Int>()
     private val memberFamilyIdsCache = mutableMapOf<String, Set<Int>>() // key: email
+
+    // Ambil referensi mainactivity
+    private val mainActivity by lazy { requireActivity() as MainActivity }
+
+    // locationProvider dan orientationProvider bawaan dengan mainactivity
+    private val locationProvider by lazy { mainActivity.locationProvider }
+    private val orientationProvider by lazy { mainActivity.orientationProvider }
 
     // buat tap distance
     private val TAP_RADIUS = 25f
@@ -269,98 +266,6 @@ class MapFragment : Fragment() {
 
         return fine || coarse
     }
-
-    private fun requestLocationPermissionIfNeeded() {
-        if (hasLocationPermission()) {
-            startPresenceIfNeeded()
-            startCurrentUserTrackingIfNeeded()
-        } else {
-            locationPermissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                )
-            )
-        }
-    }
-
-    private fun startPresenceIfNeeded() {
-        if (isPresenceStarted) return
-        isPresenceStarted = true
-
-        presencePublisher.start(
-            scope = viewLifecycleOwner.lifecycleScope,
-            listener = object : PresencePublisher.Listener {
-                override fun onConnected() {
-                    startOfflinePruner()
-                }
-
-                override fun onDisconnected() {
-                    if (isAdded) {
-                        Toast.makeText(
-                            requireContext(),
-                            "Koneksi realtime terputus, mencoba reconnect...",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-
-                override fun onError(message: String) {
-                    if (isAdded) {
-                        Toast.makeText(
-                            requireContext(),
-                            "Realtime error: $message",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-
-                override fun onMemberPresenceUpdated(event: WebSocketManager.Event.MemberUpdated) {
-                    val p = event.data
-
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        val email = p.email ?: return@launch
-                        val canShow = shouldShowMemberByFamily(email)
-                        if (!canShow) return@launch
-
-                        val batteryText = p.batteryLevel?.let { "$it%" } ?: "-"
-                        val networkText = p.internetStatus?.ifBlank { "-" } ?: "-"
-
-                        upsertMemberMarker(
-                            userId = p.userId,
-                            name = p.fullName ?: "Unknown",
-                            email = p.email ?: "-",
-                            lat = p.latitude,
-                            lng = p.longitude,
-                            rotation = p.rotation,
-                            battery = batteryText,
-                            network = networkText
-                        )
-                    }
-                }
-            }
-        )
-    }
-
-    private val locationPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-            val fine = result[Manifest.permission.ACCESS_FINE_LOCATION] == true
-            val coarse = result[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-
-            if (fine || coarse) {
-                startPresenceIfNeeded()
-                startCurrentUserTrackingIfNeeded()
-            } else {
-                if (isAdded) {
-                    Toast.makeText(
-                        requireContext(),
-                        "Izin lokasi ditolak. Realtime lokasi tidak bisa dikirim.",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-        }
-
     private fun registerMarkerInfo(
         symbol: Symbol,
         userId: String,
@@ -378,8 +283,6 @@ class MapFragment : Fragment() {
             network = network
         )
     }
-
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -413,33 +316,9 @@ class MapFragment : Fragment() {
         fetchProfileFromApi()
 
         val timeProvider = TimeProvider()
-        locationProvider = LocationProvider(requireContext())
-        orientationProvider = OrientationProvider(requireContext())
         val deviceStatusProvider = DeviceStatusProvider(requireContext())
 
         startBottomInfoUpdates(deviceStatusProvider)
-
-        val snapshotProvider = PresenceSnapshotProvider(
-            locationProvider = locationProvider,
-            orientationProvider = orientationProvider,
-            deviceStatusProvider = deviceStatusProvider,
-            timeProvider = timeProvider,
-            currentUserNameProvider = { "Current User Name" }
-        )
-
-        val wsManager = WebSocketManager(
-            endpoint = "wss://mad.labpro.hmif.dev/ws/live",
-            bearerTokenProvider = { RetrofitClient.getAccessToken(requireContext()) ?: "" }
-        )
-
-        presencePublisher = PresencePublisher(
-            appContext = requireContext().applicationContext,
-            webSocketManager = wsManager,
-            presenceSnapshotProvider = snapshotProvider,
-            orientationProvider = orientationProvider,
-            locationProvider = locationProvider,
-            timeProvider = timeProvider
-        )
 
         mapView = view.findViewById(R.id.mapView)
         mapView.onCreate(savedInstanceState)
@@ -481,27 +360,6 @@ class MapFragment : Fragment() {
                         .withSymbolSortKey(100.0f)
                 )
 
-                // dummy mas rafi
-                style.addImage("icon-rafi", createStoreMarkerBitmap("Rafi"))
-                val symbolOptions = SymbolOptions()
-                    .withLatLng(LatLng(-6.89148, 107.61065))
-                    .withIconImage("icon-rafi")
-                    .withIconSize(1.0f)
-                    .withSymbolSortKey(10.0f)
-
-                val symbol = symbolManager?.create(symbolOptions)
-                symbol?.let {
-                    registerMarkerInfo(
-                        symbol = it,
-                        userId = "dummy_rafi",
-                        name = "Rafi",
-                        email = "rafi@dummy.local",
-                        battery = "85%",
-                        location = "-6.89, 107.61",
-                        network = "wifi"
-                    )
-                }
-
                 symbolManager?.addClickListener { clickedSymbol ->
                     val userId = symbolIdToUserId[clickedSymbol.id] ?: return@addClickListener false
                     openMemberDetailByUserId(userId)
@@ -514,6 +372,56 @@ class MapFragment : Fragment() {
                     }
                     false
                 }
+
+                observeLiveMembers()
+            }
+        }
+    }
+
+    private fun observeLiveMembers() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            mainActivity.liveMembersMap.collect { membersMap ->
+
+                // cek siapa saja yang sedang aktif dari mainactivity
+                val activeUserIds = membersMap.keys
+
+                // cari siapa yang ada di map tapi sudah tidak ada di list aktif
+                val offlineUserIds = memberMarkers.keys - activeUserIds
+
+                // hapus marker dari peta untuk user yang sudah offline
+                offlineUserIds.forEach { offlineId ->
+                    memberMarkers.remove(offlineId)?.let { marker ->
+                        symbolManager?.delete(marker.symbol)
+                        symbolIdToUserId.remove(marker.symbol.id)
+                    }
+                    memberInfoByUserId.remove(offlineId)
+                }
+
+                // update marker untuk user yang masih aktif
+                membersMap.values.forEach { cached ->
+                    val p = cached.event.data
+                    val email = p.email ?: return@forEach
+
+                    launch {
+                        val canShow = shouldShowMemberByFamily(email)
+                        if (canShow) {
+
+                            // buat other user tidak perlu rotation
+                            val batteryText = p.batteryLevel?.let { "$it%" } ?: "-"
+                            val networkText = p.internetStatus?.ifBlank { "-" } ?: "-"
+
+                            upsertMemberMarker(
+                                userId = p.userId,
+                                name = p.fullName ?: "Unknown",
+                                email = p.email ?: "-",
+                                lat = p.latitude,
+                                lng = p.longitude,
+                                battery = batteryText,
+                                network = networkText
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -521,7 +429,7 @@ class MapFragment : Fragment() {
     override fun onStart() {
         super.onStart()
         mapView.onStart()
-        requestLocationPermissionIfNeeded()
+        startCurrentUserTrackingIfNeeded()
     }
 
     override fun onResume() {
@@ -541,11 +449,6 @@ class MapFragment : Fragment() {
 
         bottomInfoJob?.cancel()
         bottomInfoJob = null
-
-        if (isPresenceStarted) {
-            presencePublisher.stop()
-            isPresenceStarted = false
-        }
         mapView.onStop()
         super.onStop()
     }
@@ -671,7 +574,6 @@ class MapFragment : Fragment() {
         email: String,
         lat: Double,
         lng: Double,
-        rotation: Double,
         battery: String = "-",
         network: String = "-"
     ) {
@@ -716,41 +618,9 @@ class MapFragment : Fragment() {
         }
     }
 
-    private fun startOfflinePruner() {
-        pruneJob?.cancel()
-        pruneJob = viewLifecycleOwner.lifecycleScope.launch {
-            while (isActive) {
-                removeOfflineMembers()
-                delay(1_000L)
-            }
-        }
-    }
-
     private fun stopOfflinePruner() {
         pruneJob?.cancel()
         pruneJob = null
-    }
-
-    private fun removeOfflineMembers() {
-        val manager = symbolManager ?: return
-        val now = SystemClock.elapsedRealtime()
-
-        val staleUserIds = memberMarkers
-            .filterValues { now - it.lastUpdateElapsedMs > 5_000L }
-            .keys
-            .toList()
-
-        if (staleUserIds.isNotEmpty()) {
-            Log.d(TAG, "Removing stale members: $staleUserIds")
-        }
-
-        staleUserIds.forEach { userId ->
-            memberMarkers.remove(userId)?.let { marker ->
-                manager.delete(marker.symbol)
-                symbolIdToUserId.remove(marker.symbol.id)
-            }
-            memberInfoByUserId.remove(userId)
-        }
     }
 
     private fun createStoreMarkerBitmap(name: String): Bitmap {

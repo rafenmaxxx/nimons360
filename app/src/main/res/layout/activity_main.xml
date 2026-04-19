@@ -40,14 +40,14 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <TextView
+                <ImageView
                     android:id="@+id/nav_home_icon_view"
                     android:layout_width="74dp"
                     android:layout_height="34dp"
                     android:background="@drawable/home_tab_selected_bg"
-                    android:gravity="center"
-                    android:text="@string/nav_home_icon"
-                    android:textSize="16sp" />
+                    android:contentDescription="@string/nav_home"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/homeicon" />
 
                 <TextView
                     android:id="@+id/nav_home_label_view"
@@ -67,16 +67,14 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <TextView
+                <ImageView
                     android:id="@+id/nav_map_icon_view"
-                    android:layout_width="34dp"
+                    android:layout_width="74dp"
                     android:layout_height="34dp"
-                    android:gravity="center"
-                    android:text="@string/nav_map_icon"
-                    android:textColor="@color/teks_hitam_agak_abu"
-                    android:textSize="16sp"
-                    />
-
+                    android:background="@drawable/home_tab_selected_bg"
+                    android:contentDescription="@string/nav_home"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/mapicon" />
 
                 <TextView
                     android:id="@+id/nav_map_label_view"
@@ -95,14 +93,14 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <TextView
+                <ImageView
                     android:id="@+id/nav_families_icon_view"
-                    android:layout_width="34dp"
+                    android:layout_width="74dp"
                     android:layout_height="34dp"
-                    android:gravity="center"
-                    android:text="@string/nav_families_icon"
-                    android:textColor="@color/teks_hitam_agak_abu"
-                    android:textSize="16sp" />
+                    android:background="@drawable/home_tab_selected_bg"
+                    android:contentDescription="@string/nav_home"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/familiesicon" />
 
                 <TextView
                     android:id="@+id/nav_families_label_view"
