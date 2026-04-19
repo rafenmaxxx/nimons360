@@ -93,41 +93,51 @@ Berikut adalah daftar library yang digunakan dalam proyek ini:
 Berikut adalah tangkapan layar dari aplikasi Nimons360:
 
 ### Login
-<img src="screenshot/sign_in.jpg" alt="Login Screen" width="320" />
+<img src="screenshot/sign_in.jpg" alt="Login Screen" width="200" />
 
 ### Profile
 <p align="left">
-    <img src="screenshot/profile.jpg" alt="Profile Screen" width="320" />
-    <img src="screenshot/profile_edit.jpg" alt="Edit Profile Screen" width="320" />
-    <img src="screenshot/sign_out.jpg" alt="Sign Out Screen" width="320" />
+    <img src="screenshot/profile.jpg" alt="Profile Screen" width="200" />
+    <img src="screenshot/profile_edit.jpg" alt="Edit Profile Screen" width="200" />
+    <img src="screenshot/sign_out.jpg" alt="Sign Out Screen" width="200" />
 </p>
 
 ### Home
-<img src="screenshot/home.jpg" alt="Home Screen" width="320" />
+<img src="screenshot/home.jpg" alt="Home Screen" width="200" />
 
 ### Map
-<img src="screenshot/map.jpg" alt="Map Screen" width="320" />
+<img src="screenshot/map.jpg" alt="Map Screen" width="200" />
 
 ### Map - User Info
-<img src="screenshot/map_user_detail.jpg" alt="Map User Info Screen" width="320" />
+<img src="screenshot/map_user_detail.jpg" alt="Map User Info Screen" width="200" />
 
 ### Families
 <p align="left">
-    <img src="screenshot/family.jpg" alt="Families Screen" width="320" />
-    <img src="screenshot/family_pinned.jpg" alt="Pinned Families Screen" width="320" />
+    <img src="screenshot/family.jpg" alt="Families Screen" width="200" />
+    <img src="screenshot/family_pinned.jpg" alt="Pinned Families Screen" width="200" />
+    <img src="screenshot/family_filter.jpg" alt="Family Filter Screen" width="200" />
 </p>
 
-### Create Families
-<img src="screenshot/family_create.jpg" alt="Create Family Screen" width="320" />
-
 ### Detail Family
-<img src="screenshot/family_info.jpg" alt="Family Info Screen" width="320" />
+<img src="screenshot/family_info.jpg" alt="Family Info Screen" width="200" />
+
+### Search Family
+<img src="screenshot/family_search.jpg" alt="Family Search Screen" width="200" />
+
+### Create Families
+<img src="screenshot/family_create.jpg" alt="Create Family Screen" width="200" />
 
 ### Join Family
-<img src="screenshot/family_join.jpg" alt="Join Family Screen" width="320" />
+<p align="left">
+    <img src="screenshot/family_join.jpg" alt="Join Family Screen" width="200" />
+    <img src="screenshot/family_join_successful.jpg" alt="Success Join Family Screen" width="200" />
+</p>
 
 ### Leave Family
-<img src="screenshot/family_leave.jpg" alt="Leave Family Screen" width="320" />
+<img src="screenshot/family_leave.jpg" alt="Leave Family Screen" width="200" />
 
 ### Network Sensing
-<img src="screenshot/disconnected.jpg" alt="Network Sensing Screen" width="320" />
+<img src="screenshot/disconnected.jpg" alt="Network Sensing Screen" width="200" />
+
+### Misc
+<img src="screenshot/connection_not_allowed.jpg" alt="Connection Error Screen" width="200" />
