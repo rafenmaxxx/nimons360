@@ -20,6 +20,7 @@ import com.nimons360.databinding.FragmentFamiliesBinding
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import com.nimons360.R
+import com.nimons360.ui.home.HomeFragment
 
 class FamiliesFragment : Fragment() {
     private var _binding: FragmentFamiliesBinding? = null
@@ -62,6 +63,9 @@ class FamiliesFragment : Fragment() {
         setupFilters()
         setupSearch()
 
+        binding.homeProfileIcon.setOnClickListener {
+            (activity as? HomeFragment.Host)?.onHomeProfileIconClicked()
+        }
 
         fetchUserAndData()
     }
@@ -70,6 +74,10 @@ class FamiliesFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             profileRepository.getProfile().onSuccess { profile ->
                 userId = profile.id.toString()
+                
+                val initial = profile.fullName.take(1).uppercase()
+                binding.homeProfileIcon.text = initial
+
                 observePinnedFamilies()
                 fetchFamilies(onlyMine = false)
             }.onFailure {
