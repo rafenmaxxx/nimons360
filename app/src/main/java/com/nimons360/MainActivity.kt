@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.ImageView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -23,24 +24,68 @@ import com.nimons360.ui.home.HomeFragment
 import com.nimons360.ui.map.MapFragment
 import com.nimons360.ui.profile.ProfileFragment
 import com.nimons360.util.ConnectivityObserver
+import com.nimons360.data.provider.DeviceStatusProvider
+import com.nimons360.data.provider.LocationProvider
+import com.nimons360.data.provider.OrientationProvider
+import com.nimons360.data.provider.PresencePublisher
+import com.nimons360.data.provider.PresenceSnapshotProvider
+import com.nimons360.data.provider.TimeProvider
+import com.nimons360.data.remote.RetrofitClient
+import com.nimons360.data.remote.WebSocketManager
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
+// buat websocket
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+
 class MainActivity : AppCompatActivity(), HomeFragment.Host {
 
     private lateinit var bottomNavContainer: LinearLayout
-    private lateinit var navHomeIconView: TextView
+    private lateinit var navHomeIconView: ImageView
     private lateinit var navHomeLabelView: TextView
-    private lateinit var navFamiliesIconView: TextView
+    private lateinit var navFamiliesIconView: ImageView
     private lateinit var navFamiliesLabelView: TextView
-    private lateinit var navMapIconView: TextView
+    private lateinit var navMapIconView: ImageView
     private lateinit var navMapLabelView: TextView
     private lateinit var mainAddButton: FloatingActionButton
     private lateinit var connectivityObserver: ConnectivityObserver
     private var disconnectedDialog: AlertDialog? = null
 
+    // untuk websocket
+    lateinit var locationProvider: LocationProvider
+    lateinit var orientationProvider: OrientationProvider
+    private lateinit var presencePublisher: PresencePublisher
+    private var isPresenceStarted = false
 
+    private val _liveMembersMap = MutableStateFlow<Map<String, CachedMemberPresence>>(emptyMap())
+    val liveMembersMap: StateFlow<Map<String, CachedMemberPresence>> = _liveMembersMap.asStateFlow()
+
+    private val locationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+            val fine = result[Manifest.permission.ACCESS_FINE_LOCATION] == true
+            val coarse = result[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+
+            if (fine || coarse) {
+                startRealtimeTracking()
+            } else {
+                // Handle denied permission
+            }
+        }
+
+    data class CachedMemberPresence(
+        val event: WebSocketManager.Event.MemberUpdated,
+        val lastUpdateMs: Long
+    )
 
     private fun hideSystemUI() {
 //    nav&status
@@ -84,6 +129,97 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         supportFragmentManager.addOnBackStackChangedListener {
             syncBottomNavWithCurrentScreen()
         }
+
+        // inisialisasi provider untuk websocket
+        locationProvider = LocationProvider(applicationContext)
+        orientationProvider = OrientationProvider(applicationContext)
+        val timeProvider = TimeProvider()
+        val deviceStatusProvider = DeviceStatusProvider(applicationContext)
+
+        val snapshotProvider = PresenceSnapshotProvider(
+            locationProvider = locationProvider,
+            orientationProvider = orientationProvider,
+            deviceStatusProvider = deviceStatusProvider,
+            timeProvider = timeProvider,
+            currentUserNameProvider = { "UserName" }
+        )
+
+        val wsManager = WebSocketManager(
+            endpoint = "wss://mad.labpro.hmif.dev/ws/live",
+            bearerTokenProvider = { RetrofitClient.getAccessToken(applicationContext) ?: "" }
+        )
+
+        presencePublisher = PresencePublisher(
+            appContext = applicationContext,
+            webSocketManager = wsManager,
+            presenceSnapshotProvider = snapshotProvider,
+            orientationProvider = orientationProvider,
+            locationProvider = locationProvider,
+            timeProvider = timeProvider
+        )
+
+        // 5. Cek izin dan mulai tracking
+        requestLocationPermissionIfNeeded()
+    }
+
+    private fun requestLocationPermissionIfNeeded() {
+        val fine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val coarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+        if (fine || coarse) {
+            startRealtimeTracking()
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            )
+        }
+    }
+
+    private fun startRealtimeTracking() {
+        if (isPresenceStarted) return
+        isPresenceStarted = true
+
+        startCachePruner()
+
+        presencePublisher.start(
+            scope = lifecycleScope,
+            listener = object : PresencePublisher.Listener {
+                override fun onConnected() { /* Handle UI if needed */ }
+                override fun onDisconnected() { /* Handle UI if needed */ }
+                override fun onError(message: String) { /* Handle UI if needed */ }
+
+                override fun onMemberPresenceUpdated(event: WebSocketManager.Event.MemberUpdated) {
+                    // Update cache state
+                    val p = event.data
+                    p.userId.let { userId ->
+                        val currentMap = _liveMembersMap.value.toMutableMap()
+                        currentMap[userId] = CachedMemberPresence(
+                            event = event,
+                            lastUpdateMs = android.os.SystemClock.elapsedRealtime()
+                        )
+                        _liveMembersMap.value = currentMap
+                    }
+                }
+            }
+        )
+    }
+
+    private fun startCachePruner() {
+        lifecycleScope.launch {
+            while (isActive) {
+                val now = android.os.SystemClock.elapsedRealtime()
+                val currentMap = _liveMembersMap.value
+
+                // filter  user yang update terakhirnya kurang dari 5 detik lalu
+                val freshMap = currentMap.filterValues { now - it.lastUpdateMs <= 5000L }
+
+                // Update stateflow jika ada user yang offline
+                if (freshMap.size != currentMap.size) {
+                    _liveMembersMap.value = freshMap
+                }
+                kotlinx.coroutines.delay(1000L)
+            }
+        }
     }
 
     override fun onStart() {
@@ -103,6 +239,13 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         connectivityObserver.stop()
         dismissDisconnectedDialog()
         super.onStop()
+    }
+
+    override fun onDestroy() {
+        if (isPresenceStarted) {
+            presencePublisher.stop()
+        }
+        super.onDestroy()
     }
 
     private fun bindNavigation() {
@@ -229,9 +372,9 @@ class MainActivity : AppCompatActivity(), HomeFragment.Host {
         navFamiliesIconView.background = if (tab == Tab.FAMILIES) selectedBg else null
         navMapIconView.background = if (tab == Tab.MAP) selectedBg else null
 
-        navHomeIconView.setTextColor(if (tab == Tab.HOME) selectedColor else unselectedColor)
-        navFamiliesIconView.setTextColor(if (tab == Tab.FAMILIES) selectedColor else unselectedColor)
-        navMapIconView.setTextColor(if (tab == Tab.MAP) selectedColor else unselectedColor)
+        navHomeIconView.setImageResource(if (tab == Tab.HOME) R.drawable.homeiconcolored else R.drawable.homeicon)
+        navFamiliesIconView.setImageResource(if (tab == Tab.FAMILIES) R.drawable.familiesiconcolored else R.drawable.familiesicon)
+        navMapIconView.setImageResource(if (tab == Tab.MAP) R.drawable.mapiconcolored else R.drawable.mapicon)
 
         navHomeLabelView.setTextColor(if (tab == Tab.HOME) selectedColor else unselectedColor)
         navFamiliesLabelView.setTextColor(if (tab == Tab.FAMILIES) selectedColor else unselectedColor)
