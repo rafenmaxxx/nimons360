@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Nimons360 API
-  description: API documentation for Nimons360 family tracking application.
+  description: API documentation for Nimons360.
   version: 1.0.0
 servers:
   - url: https://mad.labpro.hmif.dev
