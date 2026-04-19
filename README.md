@@ -27,7 +27,9 @@ Nimons360 adalah aplikasi mobile yang berguna untuk melacak keberadaan anggota k
 | Detail Family          | Menampilkan detail suatu family beserta anggota family. Mempunyai tombol untuk bergabung dengan family dan keluar dari family |
 | Join Family            | Pengguna dapat bergabung dengan family yang ada di aplikasi dengan memasukkan kode family tersebut                            |
 | Leave Family           | Pengguna dapat keluar dari family yang dirinya tergabung                                                                      |
-| Search & Filter Family | Pengguna dapat melakukan pencarian pada nama family dan melakukan filter untuk "my families"                                   |
+| Search & Filter Family | Pengguna dapat melakukan pencarian pada nama family dan melakukan filter untuk "my families"                                  |
+| Internet Status        | Menampilkan status internet pengguna lain pada halaman map                                                                    |
+
 
 ## Library
 Berikut adalah daftar library yang digunakan dalam proyek ini:
